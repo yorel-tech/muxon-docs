@@ -5,10 +5,49 @@ audience: public
 
 # Editions — Core vs Nexus
 
-Compare OSS Core and Enterprise Nexus capabilities.
+Muxon ships in two editions built on the same API:
 
-## Cover
-- Feature matrix (e.g., overcommit policies, content library, integrations)
-- Deployment/licensing notes
-- How Nexus overlays core APIs (schema extensions, flags)
-- UI differences: enterprise-only steps/settings
+- **Muxon Core** (open source, Apache-2.0) is a complete private cloud for one organisation: multi-tenancy, quotas, self-service VMs, stacks, tenant networking, catalogs, Active Directory login, and an API.
+- **Muxon Nexus** (commercial) adds governance, resilience and scale for enterprise IT: approvals, leases, governed blueprints, cost showback, backups, high availability, advanced networking, and support.
+
+Nexus is not a fork. It runs Core's API unchanged and adds endpoints and features on top, so Core automation keeps working after an upgrade to Nexus.
+
+**Status legend:** ✅ available · 🧪 preview · 🗓️ planned
+
+## Feature matrix
+
+| Area | Core | Nexus adds |
+|---|---|---|
+| **Hypervisors** | ✅ Proxmox VE · 🧪 KVM via libvirt (experimental) | — |
+| **Tenancy** | ✅ Tenants, datacenters, per-tenant datacenter grants (Org VDC equivalent), compute profiles · 🗓️ quota enforcement on grants | 🗓️ Reservations/guarantees and overcommit policies |
+| **Identity** | ✅ OIDC login via Keycloak · ✅ built-in roles · 🗓️ local users managed in Muxon · 🗓️ Active Directory/LDAP wizard · 🗓️ custom roles · 🗓️ API tokens | 🗓️ Entra ID/Okta/SAML brokering, MFA policy, multiple directories, delegated administration |
+| **Virtual machines** | ✅ Create, power, console, ISO, publish as template, cloud-init/sysprep customization · 🗓️ snapshots, reconfigure, disks/NICs, metrics, adopt existing Proxmox VMs | 🗓️ Placement policies (host groups, affinity, GPU/PCI), maintenance-mode evacuation |
+| **Stacks & blueprints** (vApps) | ✅ Stacks · 🗓️ stack power operations · 🗓️ simple YAML blueprints | 🗓️ Versioned, governed blueprints with request forms and day-2 actions |
+| **Self-service governance** | Users deploy within their quota | 🗓️ Approval workflows, leases/expiry and reclaim |
+| **Catalog** | ✅ Content libraries, templates, ISOs, datacenter distribution | 🗓️ Catalog item approval and lineage |
+| **Networking** | ✅ VPCs, subnets, security groups (Proxmox SDN or VLAN) · 🧪 internet and NAT gateways, floating IPs, L4 load balancer on a single edge node · 🗓️ basic IPsec site-to-site VPN | 🗓️ HA edge pair, multi-tunnel VPN with failover, WireGuard, BGP, VPC peering |
+| **Storage & data protection** | ✅ Storage classes and discovery · 🗓️ volumes and VM snapshots | 🗓️ Proxmox Backup Server policies with self-service restore |
+| **Cost** | 🗓️ Resource usage per tenant | 🗓️ Showback by compute profile and storage class, cost at request time, reports |
+| **Integrations** | 🗓️ Webhooks | 🗓️ ServiceNow, Infoblox/phpIPAM, DNS registration |
+| **Operations** | 🗓️ Task history, audit log viewer, Prometheus metrics, alerts | 🗓️ Audit export to syslog/SIEM, compliance reports |
+| **Automation** | ✅ REST API (OpenAPI) · 🗓️ Terraform provider and CLI | — |
+| **Extensibility** | 🧪 Plugin framework | 🗓️ Certified plugins |
+| **Deployment** | ✅ Docker Compose install kit · 🗓️ Proxmox appliance with embedded Keycloak | 🗓️ Supported 3-node high-availability deployment, rolling upgrades |
+
+Rows marked 🗓️ are on the roadmap and not yet released. Check the release notes for the current state.
+
+## How Nexus overlays Core
+
+- **One API.** Nexus runs Core's REST API unchanged and adds endpoints under `/api/v1`, so Core automation works against Nexus without changes.
+- **Additive schema.** Nexus applies its own database migrations after Core's and never alters Core tables destructively.
+- **Capabilities.** `GET /api/v1/info` lists the capabilities of the running edition, and the web console uses it to show or hide edition-specific screens.
+- **Upgrading.** Moving from Core to Nexus means installing the Nexus services and a license against the same database. No data export or import is needed.
+
+## Deployment and licensing
+
+- **Core** is free and open source under the Apache License 2.0.
+- **Nexus** is an annual subscription licensed per managed CPU socket, delivered as a signed license file. If you exceed the licensed sockets, Muxon shows a warning and allows a grace period; running workloads are never stopped. If a license expires, Nexus features become read-only and Core features keep working.
+
+## Web console differences
+
+The web console is the same application in both editions. On Nexus it shows the additional screens (approvals, showback, backup policies, advanced networking) when the matching capability is present in `/api/v1/info`.
