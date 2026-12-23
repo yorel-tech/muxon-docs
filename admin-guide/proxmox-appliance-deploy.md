@@ -134,6 +134,12 @@ write_files:
     content: |
       REPLACE_ME_keycloak_admin_password
 
+  # First password of admin@muxon.local. It must be changed at the first login.
+  - path: /etc/muxon/secrets/muxon-admin-password
+    permissions: "0600"
+    content: |
+      REPLACE_ME_muxon_admin_password
+
   # --- Initial config ---
   - path: /etc/muxon/initial-config.yaml
     permissions: "0644"
