@@ -19,6 +19,8 @@ You can use **bundled** PostgreSQL and Keycloak, or **your own** database and id
 | **`muxon-oidc-secret`** | OIDC client secret (must match your IdP client configuration). |
 | **`muxon-db-password`** | PostgreSQL password for the Muxon DB user (must match the database). |
 | **`keycloak-admin-password`** | Only if you run **bundled Keycloak** — admin password for the Keycloak container (separate from the OIDC client secret). |
+| **`muxon-admin-password`** | Only if you run **bundled Keycloak** — first password of the Muxon system administrator. Keycloak asks for a new one at the first login. |
+| **`muxon-tenant-admin-password`** | Docker Compose with **bundled Keycloak** only — first password of the tenant administrator, used when it is a different user from the system administrator. |
 
 On first start, the **bootstrap-initializer** runs before the backend services: it applies database migrations, writes encrypted settings, and records bootstrap state. It generates **per-service** config files under `/etc/muxon/` (for example `core-services-application.yaml`) and each service loads its own file via Spring Boot.
 
@@ -196,10 +198,13 @@ kubectl create secret generic muxon-secrets \
   --from-file=muxon-passphrase=./secrets/muxon-passphrase \
   --from-file=muxon-oidc-secret=./secrets/muxon-oidc-secret \
   --from-file=muxon-db-password=./secrets/muxon-db-password \
-  --from-file=keycloak-admin-password=./secrets/keycloak-admin-password
+  --from-file=keycloak-admin-password=./secrets/keycloak-admin-password \
+  --from-file=muxon-admin-password=./secrets/muxon-admin-password
 ```
 
-If you **do not** use bundled Keycloak, you can omit `keycloak-admin-password` **only if** `keycloak.enabled` is `false` in Helm values. Otherwise Keycloak needs that key.
+If you **do not** use bundled Keycloak, you can omit `keycloak-admin-password` and `muxon-admin-password` **only if** `keycloak.enabled` is `false` in Helm values. Otherwise Keycloak needs both keys and does not start without them.
+
+If you upgrade a release that uses bundled Keycloak, add `muxon-admin-password` to the existing Secret first.
 
 ### Step 4 — Choose internal vs external data services
 
@@ -212,6 +217,7 @@ keycloak:
   enabled: true
   adminExistingSecret: muxon-secrets
   adminSecretKey: keycloak-admin-password
+  loginSecretKey: muxon-admin-password
 
 bootstrap:
   existingSecret: muxon-secrets
@@ -260,6 +266,8 @@ kubectl -n muxon port-forward svc/core-services 8080:8080
 curl -sS http://127.0.0.1:8080/actuator/health
 ```
 
+With bundled Keycloak, sign in as `admin@muxon.local` with the value of `muxon-admin-password`. Keycloak asks you to choose a new password.
+
 The deployment uses an **init container** to run bootstrap; the main container sets **`MUXON_SKIP_BOOTSTRAP=1`** so bootstrap is not run twice.
 
 ---
@@ -287,7 +295,7 @@ echo -n 'your-secret-value' | base64 -w0   # GNU coreutils
 # macOS: echo -n 'your-secret-value' | base64
 ```
 
-If you **omit** secret files, the first-boot script **generates** random files under `/etc/muxon/secrets/`. Retrieve them with `sudo cat` after boot.
+If you **omit** secret files, the first-boot script **generates** random files under `/etc/muxon/secrets/`. Retrieve them with `sudo cat` after boot. The first login is `admin@muxon.local` with the password in `/etc/muxon/secrets/muxon-admin-password`, which must be changed at that login.
 
 ### Interactive wizard (alternative)
 

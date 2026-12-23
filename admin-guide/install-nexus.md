@@ -72,7 +72,8 @@ kubectl create secret generic muxon-secrets \
   --from-file=muxon-passphrase=./secrets/muxon-passphrase \
   --from-file=muxon-oidc-secret=./secrets/muxon-oidc-secret \
   --from-file=muxon-db-password=./secrets/muxon-db-password \
-  --from-file=keycloak-admin-password=./secrets/keycloak-admin-password
+  --from-file=keycloak-admin-password=./secrets/keycloak-admin-password \
+  --from-file=muxon-admin-password=./secrets/muxon-admin-password
 ```
 
 ### Step 3 — Values file
@@ -89,6 +90,7 @@ muxon-core:
     enabled: true
     adminExistingSecret: muxon-secrets
     adminSecretKey: keycloak-admin-password
+    loginSecretKey: muxon-admin-password
   bootstrap:
     existingSecret: muxon-secrets
   image:
