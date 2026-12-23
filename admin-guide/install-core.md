@@ -30,7 +30,7 @@ On first start, the **bootstrap-initializer** runs before the backend services: 
 
 - A computer or server with **64-bit x86** (typical PC or VM).
 - **Network**: stable connectivity; for production, DNS and TLS certificates where users access the UI and APIs.
-- **Firewall**: allow inbound **8080** (core-services HTTP) for Docker/Helm defaults; appliance may use NodePort/Ingress (see your values).
+- **Firewall**: allow inbound **443** for Docker Compose, which serves everything on one HTTPS address. Helm uses **8080** (core-services HTTP); the appliance may use NodePort/Ingress (see your values).
 
 ### Docker Compose
 
@@ -86,6 +86,10 @@ Templates:
 
 ## Option A — Docker Compose
 
+Compose is the way to run all of Muxon Core. It starts the web console, the API, the worker that carries out VM jobs, the VM console proxy and an HTTPS gateway, plus PostgreSQL and Keycloak if you want the bundled ones. The Helm chart currently installs only the API.
+
+Plan for about 6 GB of RAM with the bundled PostgreSQL and Keycloak.
+
 The preferred trial path is the **versioned Compose install kit** attached to the OSS GitHub Release. The kit is self-contained: you do not need a git checkout. It includes `install.sh` (guided install) and `INSTALL.md` (the same steps, run by hand).
 
 ### Download the release kit
@@ -99,7 +103,7 @@ tar -xzf muxon-compose-install-1.2.3.tar.gz
 cd muxon-compose-install-1.2.3
 ```
 
-The `VERSION` file in the kit is the image tag Compose uses unless you override it. That tag matches the `core-services` image published for the release.
+The `VERSION` file in the kit is the image tag Compose uses unless you override it. That tag matches the images published for the release.
 
 ### Guided install
 
@@ -119,10 +123,21 @@ Non-interactive example (bundled Postgres and Keycloak):
 ```bash
 ./install.sh --non-interactive \
   --profile internal \
+  --public-host muxon.example.com \
   --admin-user admin@example.com
 ```
 
-`./install.sh --help` lists flags. The script checks Docker, Compose v2, OpenSSL, and curl, creates `secrets/`, renders `initial-config.yaml` and the Keycloak realm import, starts Compose, and polls `http://127.0.0.1:8080/actuator/health`.
+`--public-host` is the name or IP address that browsers will use for this server. Choose it before you install, because sign-in is tied to it. The default, `localhost`, only works in a browser on the server itself. If port 443 is taken, add `--https-port 8443`.
+
+`./install.sh --help` lists flags. The script checks Docker, Compose v2, OpenSSL, and curl, creates `secrets/`, renders `initial-config.yaml`, `compose/.env` and the Keycloak realm import, starts Compose, and waits until every service is healthy.
+
+### Sign in
+
+Open `https://<public host>` and choose **Login**, then **System Login**.
+
+The certificate is self-signed, so the browser warns on the first visit. To use your own, run the installer with `--tls-cert fullchain.pem --tls-key privkey.pem`.
+
+The bundled Keycloak manages users at `https://<public host>/admin`. Sign in as `admin` with the password in `secrets/keycloak-admin-password`, and switch to the `muxon-dev` realm.
 
 ### Manual install
 
@@ -143,9 +158,8 @@ Equivalent manual commands from the `muxon-core` directory (or an unpacked kit):
 
 ```bash
 ./scripts/create-secrets.sh
-./install.sh --render-only --non-interactive --admin-user admin@example.com
-export MUXON_VERSION="$(cat VERSION)"
-docker compose -f compose/muxon.yml --profile internal up -d
+./install.sh --render-only --non-interactive --public-host muxon.example.com --admin-user admin@example.com
+docker compose -f compose/muxon.yml up -d
 docker compose -f compose/muxon.yml ps
 curl -sS http://127.0.0.1:8080/actuator/health
 ```
@@ -155,12 +169,13 @@ External database and IdP (no bundled Postgres or Keycloak):
 ```bash
 ./install.sh --non-interactive \
   --profile external \
+  --public-host muxon.example.com \
   --admin-user admin@example.com \
   --issuer-uri https://idp.example.com/realms/muxon \
   --datasource-url jdbc:postgresql://db.example.com:5432/muxon
 ```
 
-That runs `docker compose -f compose/muxon.yml up -d` without `--profile internal`.
+That leaves the bundled PostgreSQL and Keycloak out. In your identity provider, register a public client named `muxon-web` (or pass `--web-client-id`) with the redirect address `https://muxon.example.com/auth/callback` and the web origin `https://muxon.example.com`.
 
 ---
 
@@ -323,7 +338,7 @@ cat /etc/muxon/build.env
 
 ## Upgrading
 
-- **Docker**: pull newer images, `docker compose up -d`, read release notes for DB migrations (Flyway runs on bootstrap when applicable).
+- **Docker**: back up PostgreSQL, then follow the upgrade section of `INSTALL.md` in the new kit. Database migrations run at start.
 - **Helm**: `helm upgrade` with the same secret and config strategy; use `--set-file` if you manage `initial-config.yaml` externally.
 - **Appliance**: build a new image from `muxon-build` and follow your migration runbook (backup Postgres first).
 
@@ -331,7 +346,7 @@ cat /etc/muxon/build.env
 
 ## Uninstalling
 
-- **Docker Compose**: `docker compose -f compose/muxon.yml down` (add `-v` to remove volumes — **destroys database data**).
+- **Docker Compose**: `docker compose -f compose/muxon.yml down` (add `-v` to remove volumes — **destroys the database, uploaded images and certificates**).
 - **Helm**: `helm uninstall muxon -n muxon` (and delete PVCs if Postgres was enabled).
 - **Appliance**: remove the VM or reinstall the OS image.
 
@@ -344,7 +359,9 @@ cat /etc/muxon/build.env
 | Bootstrap fails on DB connection | JDBC URL, network policy, secret `muxon-db-password` matches Postgres. |
 | `OIDC` / login errors | `issuerUri` and `clientId` / `muxon-oidc-secret` match the IdP client. |
 | Keycloak never ready | Memory/CPU; check `kubectl logs -n muxon deploy/keycloak`. |
-| Docker Compose and “profile internal” | Postgres/Keycloak only start with `--profile internal`. |
+| Docker Compose: bundled Postgres/Keycloak do not start | `COMPOSE_PROFILES` in `compose/.env` must be `internal`. |
+| Docker Compose: browser cannot open the console | Open the exact `--public-host` address with `https://`. Other names for the same server are not served. |
+| Docker Compose: a service is not healthy | `docker compose -f compose/muxon.yml ps -a`, then `logs` for that service. `bootstrap` should show `Exited (0)`. |
 | Permission denied on secrets | Files under `secrets/` should be readable only by you (`chmod 600`). |
 
 For developers, see also [initial-bootstrap.md](../../muxon-core/dev-docs/initial-bootstrap.md).
