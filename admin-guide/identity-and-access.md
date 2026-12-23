@@ -10,7 +10,6 @@ Set up authentication and authorization for platform admins and tenants.
 ## Cover
 - OIDC/OAuth setup, token handling
 - Roles/permissions model (platform vs tenant scope)
-- Service accounts/API tokens
 - Auditing and least-privilege guidance
 
 ## Roles and permissions
@@ -133,3 +132,32 @@ An endpoint with no declared requirement is rejected with HTTP 403, and the API 
 | `task:manage` | system | Create and cancel orchestration tasks |
 | `plugin:read` | system | Read plugin registry |
 | `plugin:manage` | system | Register, activate, and manage plugins |
+
+## Service accounts
+
+Use a service account when a script or CI job calls the API without a person signing in. It is a Keycloak client with its own secret. Muxon has no API keys of its own.
+
+1. In the Keycloak admin console, open the realm Muxon uses and create a client, for example `muxon-ci`. Turn on **Client authentication** and **Service accounts roles**, and turn off **Standard flow** and **Direct access grants**.
+2. Copy the secret from the client's **Credentials** tab into your CI system's secret store.
+3. Give it a role in one tenant, signed in as a system administrator or that tenant's administrator:
+
+   ```bash
+   curl -X POST "$MUXON_URL/api/v1/tenants/$TENANT_ID/users" \
+     -H "Authorization: Bearer $ADMIN_TOKEN" -H "Content-Type: application/json" \
+     -d '{"bindings":[{"roleName":"workload:operator","subjectType":"service_account",
+          "subjectId":"muxon-ci","scopeType":"tenant","scopeId":"'"$TENANT_ID"'"}]}'
+   ```
+
+4. In the job, get a token and call the API. Tokens are short-lived, so request a new one when a call returns 401.
+
+   ```bash
+   TOKEN=$(curl -s "$KEYCLOAK_URL/realms/$REALM/protocol/openid-connect/token" \
+     -d grant_type=client_credentials -d client_id=muxon-ci -d client_secret="$CI_SECRET" | jq -r .access_token)
+   curl -H "Authorization: Bearer $TOKEN" "$MUXON_URL/api/v1/tenants/$TENANT_ID/vms"
+   ```
+
+A service account with a tenant role can only use that tenant's paths, `/api/v1/tenants/{tenantId}/...`. Other endpoints, including `/api/v1/jobs` and `/api/v1/compute-profiles`, return 403. To follow a VM that is being created, read the VM itself.
+
+`workload:operator` is enough to create, operate and delete VMs. Avoid `tenant:admin`, which can also add users.
+
+To remove access, delete the account from the tenant's users, or disable the client in Keycloak. Set `expiresAt` on the binding for temporary access.

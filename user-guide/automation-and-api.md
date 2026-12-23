@@ -7,8 +7,9 @@ audience: user
 
 Use the API/CLI to automate.
 
+Jobs sign in with a service account. See [Service accounts](../admin-guide/identity-and-access.md#service-accounts).
+
 ## Cover
-- Creating/rotating API tokens
 - Example cURL sequences for common tasks
 - Pagination, filtering, idempotency
 - SDK/CLI pointers if available
