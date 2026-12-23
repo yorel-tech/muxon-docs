@@ -31,7 +31,7 @@ An endpoint with no declared requirement is rejected with HTTP 403, and the API 
 
 | Role | Scope | Holds |
 |---|---|---|
-| `system:admin` | system | Every action, including actions added by the enterprise edition and by plugins. |
+| `system:admin` | system | Every action, including actions added by the enterprise edition and by plugins. In Enterprise it covers less inside a tenant, see [System administrators inside a tenant](#system-administrators-inside-a-tenant). |
 | `tenant:admin` | tenant | Every tenant-scoped action: VMs, compute profiles, content libraries, VPCs and their contents, subnet access, IPAM, stacks, tenant users and tenant roles. |
 | `workload:operator` | tenant | Create and operate VMs (`vm:create`, `vm:read`, `vm:edit`, `vm:manage`, `vm:console`), `compute_profile:read`, `compute_profile:edit`, `content_library:read`, read networking (`vpc:read`), and manage stacks (`stack:read`, `stack:edit`, `stack:manage`). Cannot change networks. |
 | `workload:user` | tenant | Read-only: `vm:read`, `vm:console`, `compute_profile:read`, `content_library:read`, `vpc:read`, `stack:read`. |
@@ -141,6 +141,42 @@ Two kinds of endpoint have no tenant in their path and still accept a person's t
 
 - `/api/v1/compute-profiles`, where Muxon checks the tenant that owns each profile.
 - `/api/v1/idps/{idpId}/users`, where a tenant admin picks the user to add to the tenant.
+
+## System administrators inside a tenant
+
+In Core, a system administrator has full access to every tenant.
+
+In Enterprise, a system administrator manages every tenant but does not get into its workloads:
+
+| Area | Without a role in the tenant |
+|---|---|
+| Tenant, datacenter grants, quotas, network policy, settings | Full access |
+| Tenant users and roles | Full access |
+| VMs, their tasks, usage overview | View only |
+| VM consoles, content libraries, changes to VMs, and networks and stacks | No access |
+
+The same limit applies to custom roles bound at system scope. A role bound to all tenants (`tenant_global`) counts in full in every tenant. On the system **Tasks** page, system administrators can still cancel jobs of any tenant.
+
+### Get temporary access
+
+When you need to work inside a tenant, for example to help with a VM:
+
+1. Open **Tenants**, select the tenant, and choose **Get temporary access**.
+2. Choose a role and how long you need it.
+3. Choose **Go to Tenant Portal**.
+
+The access ends by itself. To end it sooner, remove yourself from the tenant's **Users** tab. Through the API, add yourself to the tenant's users with an `expiresAt`. Without one, the request is refused.
+
+## Audit of role changes
+
+Muxon records every role that is given, changed or removed, with the person who did it, in the `audit_logs` table. There is no page for it yet. To list the latest changes:
+
+```sql
+SELECT a.created_at, u.username AS changed_by, a.action, a.payload->'data' AS details
+FROM audit_logs a LEFT JOIN idp_users u ON u.id = a.actor_user_id
+WHERE a.action LIKE 'role_binding:%'
+ORDER BY a.created_at DESC LIMIT 50;
+```
 
 ## Service accounts
 
