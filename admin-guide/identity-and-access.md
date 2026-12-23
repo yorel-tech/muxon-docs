@@ -49,7 +49,7 @@ An endpoint with no declared requirement is rejected with HTTP 403, and the API 
 | `stack:read` / `stack:edit` / `stack:manage` | Read, update, and create or delete stacks. |
 | `network_policy:read` / `network_policy:manage` | Read and change a tenant's network policy (system administrators). |
 | `network_operation:read` / `network_operation:reconcile` | Inspect and reconcile provider network operations (system administrators). |
-| `task:read` / `task:manage` | Read, create and cancel orchestration tasks across all tenants (system administrators). Tenant users see their own jobs through `/api/v1/jobs`. |
+| `task:read` / `task:manage` | Read, create and cancel orchestration tasks across all tenants (system administrators). Tenant users follow their work through the resource itself, such as the VM. |
 
 ### All core actions
 
@@ -133,6 +133,15 @@ An endpoint with no declared requirement is rejected with HTTP 403, and the API 
 | `plugin:read` | system | Read plugin registry |
 | `plugin:manage` | system | Register, activate, and manage plugins |
 
+## What a tenant role reaches
+
+A role held in one tenant works on that tenant's paths, `/api/v1/tenants/{tenantId}/...`. It does not allow endpoints that cover every tenant, such as `/api/v1/jobs` or `/api/v1/platform/content-libraries`. Those need a system role. Tenant users see the platform content libraries shared with them through their tenant's content library paths.
+
+Two kinds of endpoint have no tenant in their path and still accept a person's tenant role:
+
+- `/api/v1/compute-profiles`, where Muxon checks the tenant that owns each profile.
+- `/api/v1/idps/{idpId}/users`, where a tenant admin picks the user to add to the tenant.
+
 ## Service accounts
 
 Use a service account when a script or CI job calls the API without a person signing in. It is a Keycloak client with its own secret. Muxon has no API keys of its own.
@@ -156,7 +165,7 @@ Use a service account when a script or CI job calls the API without a person sig
    curl -H "Authorization: Bearer $TOKEN" "$MUXON_URL/api/v1/tenants/$TENANT_ID/vms"
    ```
 
-A service account with a tenant role can only use that tenant's paths, `/api/v1/tenants/{tenantId}/...`. Other endpoints, including `/api/v1/jobs` and `/api/v1/compute-profiles`, return 403. To follow a VM that is being created, read the VM itself.
+A service account with a tenant role can only use that tenant's paths, `/api/v1/tenants/{tenantId}/...`. Other endpoints, including `/api/v1/jobs` and `/api/v1/compute-profiles`, return 403. To list the compute profiles the tenant can use, call `GET /api/v1/tenants/{tenantId}/compute-profiles`. To follow a VM that is being created, read the VM itself.
 
 `workload:operator` is enough to create, operate and delete VMs. Avoid `tenant:admin`, which can also add users.
 
