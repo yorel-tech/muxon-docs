@@ -76,6 +76,7 @@ Tenant workflows in the UI and API.
 | [Projects and Access](user-guide/projects-and-access.md) | Project scope and permissions |
 | [Create VM](user-guide/create-vm.md) | Provision a workload |
 | [Manage VM](user-guide/manage-vm.md) | Lifecycle operations |
+| [Blueprints](user-guide/blueprints.md) | Deploy a set of VMs as a stack |
 | [Guest Customization](user-guide/guest-customization.md) | OS customization |
 | [Images and Templates](user-guide/images-and-templates.md) | Catalog items |
 | [Storage Operations](user-guide/storage-operations.md) | Volumes and snapshots |

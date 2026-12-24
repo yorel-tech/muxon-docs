@@ -32,9 +32,9 @@ An endpoint with no declared requirement is rejected with HTTP 403, and the API 
 | Role | Scope | Holds |
 |---|---|---|
 | `system:admin` | system | Every action, including actions added by the enterprise edition and by plugins. In Enterprise it covers less inside a tenant, see [System administrators inside a tenant](#system-administrators-inside-a-tenant). |
-| `tenant:admin` | tenant | Every tenant-scoped action: VMs, compute profiles, content libraries, VPCs and their contents, subnet access, IPAM, stacks, tenant users and tenant roles. |
-| `workload:operator` | tenant | Create and operate VMs (`vm:create`, `vm:read`, `vm:edit`, `vm:manage`, `vm:console`), `compute_profile:read`, `compute_profile:edit`, `content_library:read`, read networking (`vpc:read`), and manage stacks (`stack:read`, `stack:edit`, `stack:manage`). Cannot change networks. |
-| `workload:user` | tenant | Read-only: `vm:read`, `vm:console`, `compute_profile:read`, `content_library:read`, `vpc:read`, `stack:read`. |
+| `tenant:admin` | tenant | Every tenant-scoped action: VMs, compute profiles, content libraries, VPCs and their contents, subnet access, IPAM, stacks, blueprints, tenant users and tenant roles. |
+| `workload:operator` | tenant | Create and operate VMs (`vm:create`, `vm:read`, `vm:edit`, `vm:manage`, `vm:console`), `compute_profile:read`, `compute_profile:edit`, `content_library:read`, read networking (`vpc:read`), manage stacks (`stack:read`, `stack:edit`, `stack:manage`), and read and deploy blueprints (`blueprint:read`). Cannot change networks or blueprints. |
+| `workload:user` | tenant | Read-only: `vm:read`, `vm:console`, `compute_profile:read`, `content_library:read`, `vpc:read`, `stack:read`, `blueprint:read`. |
 
 ### Networking and stack permissions
 
@@ -47,6 +47,7 @@ An endpoint with no declared requirement is rejected with HTTP 403, and the API 
 | `subnet_rbac:manage` | Grant and revoke access to a subnet. |
 | `ipam:manage` | Create and release IPAM prefix delegations. |
 | `stack:read` / `stack:edit` / `stack:manage` | Read, update, and create or delete stacks. |
+| `blueprint:read` / `blueprint:manage` | Read, and create, edit or delete blueprints. Deploying one needs `blueprint:read`, `stack:manage` and `vm:manage`. |
 | `network_policy:read` / `network_policy:manage` | Read and change a tenant's network policy (system administrators). |
 | `network_operation:read` / `network_operation:reconcile` | Inspect and reconcile provider network operations (system administrators). |
 | `task:read` / `task:manage` | Read, create and cancel orchestration tasks across all tenants (system administrators). Tenant users follow their work through the resource itself, such as the VM. |
@@ -114,6 +115,8 @@ An endpoint with no declared requirement is rejected with HTTP 403, and the API 
 | `stack:read` | tenant | Read stacks |
 | `stack:edit` | tenant | Edit stacks |
 | `stack:manage` | tenant | Manage stacks (create/delete) |
+| `blueprint:read` | tenant | Read blueprints |
+| `blueprint:manage` | tenant | Create, edit and delete blueprints |
 | `vpc:read` | tenant | Read VPCs and subnets |
 | `vpc:edit` | tenant | Edit VPCs and subnets |
 | `vpc:manage` | tenant | Manage VPCs (create/delete) |
