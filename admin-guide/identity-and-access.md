@@ -43,7 +43,7 @@ An endpoint with no declared requirement is rejected with HTTP 403, and the API 
 | `vpc:read` | List and read VPCs and everything inside them, and the tenant's effective network capabilities. |
 | `vpc:manage` | Create and delete VPCs. |
 | `vpc:edit` | Update a VPC. |
-| `network:edit` | Create, update and delete subnets, route tables, security groups and rules, internet and NAT gateways, floating IPs and load balancers inside a VPC. |
+| `network:edit` | Create, update and delete subnets, route tables, security groups and rules, internet and NAT gateways, floating IPs, load balancers and VPN tunnels inside a VPC. |
 | `subnet_rbac:manage` | Grant and revoke access to a subnet. |
 | `ipam:manage` | Create and release IPAM prefix delegations. |
 | `stack:read` / `stack:edit` / `stack:manage` | Read, update, and create or delete stacks. |
@@ -124,7 +124,7 @@ An endpoint with no declared requirement is rejected with HTTP 403, and the API 
 | `public_ip_pool:manage` | system | Manage public IP pools |
 | `network_edge_node:manage` | system | Manage network edge nodes |
 | `datacenter_network_capabilities:manage` | system | Manage datacenter network capabilities |
-| `network:edit` | tenant | Create, update and delete resources inside a VPC (subnets, routes, security groups, gateways, floating IPs, load balancers) |
+| `network:edit` | tenant | Create, update and delete resources inside a VPC (subnets, routes, security groups, gateways, floating IPs, load balancers, VPN tunnels) |
 | `ipam:manage` | tenant | Manage IPAM prefix delegations |
 | `network_operation:read` | system | Read provider network operations |
 | `network_operation:reconcile` | system | Reconcile provider network operations |
