@@ -47,4 +47,17 @@ gh workflow run appliance-build.yml -f variant=enterprise -f version=0.1.0
 
 ## Integration tests
 
-Private/self-hosted Proxmox workflows live with Enterprise (`muxon-enterprise` / related private CI), not in public repos.
+Core's integration tests run in `muxon-enterprise`, on the self-hosted lab runner (`muxon-lab`):
+
+- after every merge to `muxon-enterprise` `main`
+- every night at 02:00 UTC
+- on demand
+
+A run is green only when tests ran, all of them passed and none were skipped. The run summary shows the counts.
+
+```bash
+# test a Core branch; only use code you trust
+gh workflow run integration-tests.yml -R yorel-tech/muxon-enterprise -f core_ref=main
+```
+
+They do not run on pull requests.
