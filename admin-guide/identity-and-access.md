@@ -182,6 +182,44 @@ WHERE a.action LIKE 'role_binding:%'
 ORDER BY a.created_at DESC LIMIT 50;
 ```
 
+## Local accounts
+
+Open **Access > Accounts** to create the people who sign in with a password kept by Muxon's Keycloak.
+
+1. Choose **Create account** and enter a username, email, name and password.
+2. Leave the password temporary so the person has to choose their own at first sign-in.
+3. Give them a role under **Users** (platform) or on a tenant's **Users** tab. An account without a role can sign in but cannot do anything.
+
+The menu on a row changes the details, resets the password, disables or deletes the account. Disabling and resetting end the account's sessions. Deleting also removes its roles. You cannot disable or delete your own account, and only a `system:admin` can change the account of someone with a platform role.
+
+## Active Directory and LDAP
+
+Muxon can use one directory. People sign in with their directory username and password, and Muxon never writes to the directory.
+
+1. Open **Access > Sign-in** and choose **Connect a directory**.
+2. Choose Active Directory or LDAP and enter the server address, the bind DN and its password, the users DN and, to give roles to groups, the groups DN.
+3. Choose **Test connection**, then **Save**.
+
+Use `ldaps://` or StartTLS. The certificate of the directory server must be trusted by Keycloak. A user filter such as `(memberOf=CN=muxon,OU=Groups,DC=example,DC=com)` limits who can sign in.
+
+Keycloak picks up changed accounts every 15 minutes. **Sync now** does it at once. **Disconnect** removes the connection and every group role; directory users can no longer sign in.
+
+### Give a group a role
+
+Under **Group roles**, choose **Add group role**, then the group, the role, and the platform or a tenant. Every member gets the role. Only built-in roles can be given to groups.
+
+- A member appears in user lists after their first sign-in, marked with the group.
+- Removing someone from the group in the directory takes the role away when their token is renewed, or within 5 minutes.
+- In Enterprise, you cannot give a tenant role to a group you are in, because your own tenant roles have to expire.
+
+## Keycloak permissions Muxon needs
+
+Accounts and the directory are managed through the service account of the `muxon-api` client. It needs these client roles of `realm-management`: `view-users`, `view-groups`, `query-groups`, `manage-users`, `view-realm` and `manage-realm`.
+
+New installs with the bundled Keycloak have them. An install made before this feature, or one that uses its own Keycloak, needs them added once: in the Keycloak admin console, open the realm, then **Clients > muxon-api > Service accounts roles > Assign role**, filter by client roles, and add the six roles. Until then the Accounts page and the directory settings show an error.
+
+`manage-realm` and `manage-users` are powerful. Keep the `muxon-api` client secret as safe as an administrator password.
+
 ## Service accounts
 
 Use a service account when a script or CI job calls the API without a person signing in. It is a Keycloak client with its own secret. Muxon has no API keys of its own.

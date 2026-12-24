@@ -139,7 +139,7 @@ Open `https://<public host>` and choose **Login**, then **System Login**.
 
 The certificate is self-signed, so the browser warns on the first visit. To use your own, run the installer with `--tls-cert fullchain.pem --tls-key privkey.pem`.
 
-The bundled Keycloak manages users at `https://<public host>/admin`. Sign in as `admin` with the password in `secrets/keycloak-admin-password`, and switch to the `muxon-dev` realm.
+The bundled Keycloak manages users at `https://<public host>/admin`. Sign in as `admin` with the password in `secrets/keycloak-admin-password`, and switch to the `muxon-dev` realm. You do not need it for everyday accounts or for Active Directory or LDAP sign-in, which are managed in Muxon; see [Identity and Access](identity-and-access.md#local-accounts).
 
 ### Manual install
 
