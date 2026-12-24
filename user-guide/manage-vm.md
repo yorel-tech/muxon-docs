@@ -12,3 +12,22 @@ Operate existing VMs.
 - Console/SSH access
 - Resize/scale (if permitted)
 - Snapshots and rollback
+
+## See a VM's details and tasks
+
+In **VMs**, click a VM, or choose **View details** in its actions. The page shows the VM's size,
+disks, network, ISOs and history, and its latest tasks with the reason for any failure. Only system
+administrators see the node that runs the VM, its ID on the hypervisor and the hypervisor's own
+error messages. Other users see a short reason, and can ask a system administrator for the details.
+
+While a task runs, the VM shows **Busy** with the name of the task, and actions that would change
+the VM are off. When a task you started ends, a banner at the top says whether it completed or
+failed. If several have ended, use **<** and **>** to go through them. The banner disappears after 10
+seconds, unless you keep the pointer on it. The task stays in the VM's recent tasks.
+
+### Using the API
+
+`GET /api/v1/tenants/{tenantId}/vms/{vmId}` returns the task in progress as `current_task`, or null.
+An action such as `detach-iso` returns the job's ID as `operation_id`. Follow it with
+`GET /api/v1/tenants/{tenantId}/jobs/{operation_id}`, or list the VM's tasks with
+`GET /api/v1/tenants/{tenantId}/jobs?entityId={vmId}`.
