@@ -61,3 +61,24 @@ gh workflow run integration-tests.yml -R yorel-tech/muxon-enterprise -f core_ref
 ```
 
 They do not run on pull requests.
+
+### Proxmox server for the VM and disk tests
+
+Some tests create VMs on a real Proxmox server. Each run creates that server as a VM in the lab's Muxon, with 4 CPUs and 8 GB of memory, and deletes it afterwards. If a run is cancelled before it can clean up, the next run deletes the VM. Its name starts with `muxon-its-proxmox-`.
+
+Set this up once:
+
+1. In the lab's Muxon, make sure one tenant has a datacenter with nested virtualization and a published `proxmox-ve-9.3` template.
+2. Create a [service account](identity-and-access.md#service-accounts) with the role `workload:operator` in that tenant.
+3. In `muxon-enterprise`, open **Settings > Secrets and variables > Actions** and add:
+
+| Name | Kind | Value |
+|---|---|---|
+| `LAB_MUXON_URL` | Variable | Address of the lab's Muxon, for example `https://muxon.example` |
+| `LAB_MUXON_TOKEN_URL` | Variable | `https://<keycloak>/realms/<realm>/protocol/openid-connect/token` |
+| `LAB_MUXON_TENANT_ID` | Variable | ID of the tenant |
+| `LAB_MUXON_CLIENT_ID` | Variable | Client ID of the service account |
+| `LAB_MUXON_CLIENT_SECRET` | Secret | Its client secret |
+| `LAB_MUXON_CA_CERT` | Variable | The CA certificate in PEM form, only if the lab uses a private one |
+
+A run fails when one of these is missing. To run without the Proxmox server, start the workflow with `scope=suite`.
