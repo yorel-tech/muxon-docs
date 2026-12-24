@@ -41,6 +41,8 @@ proxmox-auto-install-assistant prepare-iso proxmox-ve.iso \
 
 Upload the ISO the tool writes. See Proxmox's
 [automated installation](https://pve.proxmox.com/wiki/Automated_Installation) guide for the file.
+If the installed system does not run `qemu-guest-agent`, the status shows **UNCONFIRMED** even
+when the install succeeded. Install it in the new system with `apt install qemu-guest-agent`.
 To run VMs inside the new Proxmox, also turn on **nested virtualization** in the wizard.
 
 ### Fedora, RHEL and Rocky (`ks.cfg`)
