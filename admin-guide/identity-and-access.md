@@ -184,7 +184,7 @@ ORDER BY a.created_at DESC LIMIT 50;
 
 ## Service accounts
 
-Use a service account when a script or CI job calls the API without a person signing in. It is a Keycloak client with its own secret. Muxon has no API keys of its own.
+Use a service account when a script or CI job calls the API without a person signing in. It is a Keycloak client with its own secret. To call the API as yourself instead, use an [API token](#api-tokens).
 
 1. In the Keycloak admin console, open the realm Muxon uses and create a client, for example `muxon-ci`. Turn on **Client authentication** and **Service accounts roles**, and turn off **Standard flow** and **Direct access grants**.
 2. Copy the secret from the client's **Credentials** tab into your CI system's secret store.
@@ -210,3 +210,31 @@ A service account with a tenant role can only use that tenant's paths, `/api/v1/
 `workload:operator` is enough to create, operate and delete VMs. Avoid `tenant:admin`, which can also add users.
 
 To remove access, delete the account from the tenant's users, or disable the client in Keycloak. Set `expiresAt` on the binding for temporary access.
+
+## Custom roles
+
+A custom role is a name and a list of permissions. Use one when the built-in roles give too much or too little.
+
+1. In the system portal, open **Roles** and choose **New role**, or **Copy** a built-in role.
+2. Choose the kind. A **tenant role** is given to someone in a tenant and cannot hold system permissions. A **platform role** is given to a system user.
+3. Choose the permissions.
+
+The role then appears wherever you add users. Tenants see the tenant roles on their **Roles** page but cannot change them. A role's name cannot be changed, and a role cannot be deleted while someone holds it.
+
+Only a system administrator can give any role. Anyone else who manages users can give only roles whose permissions they hold themselves.
+
+## API tokens
+
+An API token lets a script, the CLI or Terraform call the API as you, with your roles.
+
+1. In either portal, open **API tokens** and choose **New token**.
+2. Copy the token. It is shown once.
+3. Send it with each request:
+
+   ```bash
+   curl -H "Authorization: Bearer $MUXON_TOKEN" "$MUXON_URL/api/v1/tenants"
+   ```
+
+A token expires after at most one year (90 days by default). Revoke it on the same page. System administrators can see and revoke everyone's tokens. A token stops working when its owner loses the role, or within a minute of the account being disabled or deleted in Keycloak. A token cannot create or revoke tokens.
+
+For automation that should be limited to one tenant, use a [service account](#service-accounts).
