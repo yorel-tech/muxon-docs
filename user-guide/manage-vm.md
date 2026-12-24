@@ -16,11 +16,13 @@ Operate existing VMs.
 ## See a VM's details and tasks
 
 In **VMs**, click a VM, or choose **View details** in its actions. The page shows the VM's size,
-disks, network, ISOs and history, and its latest tasks with the reason for any failure.
+disks, network, ISOs and history, and its latest tasks with the reason for any failure. Only system administrators see the node that runs the
+VM and its ID on the hypervisor.
 
 While a task runs, the VM shows **Busy** with the name of the task, and actions that would change
 the VM are off. When a task you started ends, a banner at the top says whether it completed or
-failed. If several have ended, use **<** and **>** to go through them.
+failed. If several have ended, use **<** and **>** to go through them. The banner disappears after 10
+seconds, unless you keep the pointer on it. The task stays in the VM's recent tasks.
 
 ### Using the API
 
