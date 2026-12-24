@@ -165,11 +165,15 @@ When you need to work inside a tenant, for example to help with a VM:
 2. Choose a role and how long you need it.
 3. Choose **Go to Tenant Portal**.
 
+While you have it, the tenant portal shows the role with a clock beside your name. Ten minutes before the end, a banner counts down the time left. Choose **Extend by 1 hour** there if you need longer.
+
 The access ends by itself. To end it sooner, remove yourself from the tenant's **Users** tab. Through the API, add yourself to the tenant's users with an `expiresAt`. Without one, the request is refused.
 
 ## Audit of role changes
 
-Muxon records every role that is given, changed or removed, with the person who did it, in the `audit_logs` table. There is no page for it yet. To list the latest changes:
+Muxon records every role that is given, changed or removed, with the person who did it, in the `audit_logs` table. A tenant's administrators see the latest changes in their tenant, including temporary access, under **Access Changes** on the tenant dashboard.
+
+To list the latest changes in all tenants and in the system scope:
 
 ```sql
 SELECT a.created_at, u.username AS changed_by, a.action, a.payload->'data' AS details
