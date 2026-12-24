@@ -82,4 +82,4 @@ Set this up once:
 | `LAB_MUXON_CLIENT_SECRET` | Secret | Its client secret |
 | `LAB_MUXON_CA_CERT` | Variable | The CA certificate in PEM form, only if the lab uses a private one |
 
-A run fails when one of these is missing. To run without the Proxmox server, start the workflow with `scope=suite`.
+A run fails when one of these is missing. To run without the Proxmox server, start the workflow with `scope=suite`. To run only the tests that use it, choose `scope=proxmox`.
