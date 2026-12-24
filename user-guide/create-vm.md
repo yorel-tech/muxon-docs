@@ -50,6 +50,10 @@ To run VMs inside the new Proxmox, also turn on **nested virtualization** in the
 No ISO preparation is needed. Include `qemu-guest-agent` in the `%packages` section so Muxon can
 tell that the install finished.
 
+The installer keeps a copy of `ks.cfg` in the new system at `/root/original-ks.cfg`. Use password
+hashes only, and delete that copy if the file holds anything else secret. A network installer ISO
+also needs internet access or a local package mirror.
+
 ### Install status
 
 The VM shows **COMPLETE** once the guest agent of the installed system answers. After 60 minutes
