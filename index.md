@@ -45,6 +45,7 @@ Install, configure, and operate the platform.
 | [Overview](admin-guide/overview.md) | Audience and documentation map |
 | [Install Core](admin-guide/install-core.md) | Docker, Kubernetes/Helm, appliance |
 | [Install Nexus](admin-guide/install-nexus.md) | Enterprise Helm deployment |
+| [Enterprise License](admin-guide/enterprise-license.md) | Install, renew, socket count |
 | [Proxmox Appliance Deploy](admin-guide/proxmox-appliance-deploy.md) | Proxmox-specific appliance |
 | [Configuration](admin-guide/configuration.md) | System settings |
 | [Identity and Access](admin-guide/identity-and-access.md) | IdP, roles, RBAC |
@@ -57,6 +58,7 @@ Install, configure, and operate the platform.
 | [Tenants and Projects](admin-guide/tenants-and-projects.md) | Multi-tenancy setup |
 | [Content Library Publish](admin-guide/content-library-publish-guide.md) | Template publishing |
 | [Guest Customization Templates](admin-guide/guest-customization-templates.md) | Cloud-init / sysprep templates |
+| [Costs and Price Lists](admin-guide/showback.md) | Showback per tenant (Enterprise) |
 | [Monitoring and Logging](admin-guide/monitoring-and-logging.md) | Observability |
 | [Backup and DR](admin-guide/backup-and-dr.md) | Backup strategy |
 | [Upgrades and Migrations](admin-guide/upgrades-and-migrations.md) | Version upgrades |
@@ -76,6 +78,7 @@ Tenant workflows in the UI and API.
 | [Projects and Access](user-guide/projects-and-access.md) | Project scope and permissions |
 | [Create VM](user-guide/create-vm.md) | Provision a workload |
 | [Manage VM](user-guide/manage-vm.md) | Lifecycle operations |
+| [Blueprints](user-guide/blueprints.md) | Deploy a set of VMs as a stack |
 | [Guest Customization](user-guide/guest-customization.md) | OS customization |
 | [Images and Templates](user-guide/images-and-templates.md) | Catalog items |
 | [Storage Operations](user-guide/storage-operations.md) | Volumes and snapshots |

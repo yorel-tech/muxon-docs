@@ -346,7 +346,7 @@ cat /etc/muxon/build.env
 
 ## Upgrading
 
-- **Docker**: back up PostgreSQL, then follow the upgrade section of `INSTALL.md` in the new kit. Database migrations run at start.
+- **Docker**: in the new kit, run `./muxon.sh upgrade --from <old kit>`. It backs up first. See [Upgrades and Migrations](upgrades-and-migrations.md) and [Backup and DR](backup-and-dr.md).
 - **Helm**: `helm upgrade` with the same secret and config strategy; use `--set-file` if you manage `initial-config.yaml` externally.
 - **Appliance**: build a new image from `muxon-build` and follow your migration runbook (backup Postgres first).
 
