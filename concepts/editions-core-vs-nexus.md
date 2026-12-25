@@ -22,7 +22,7 @@ Nexus is not a fork. It runs Core's API unchanged and adds endpoints and feature
 | **Tenancy** | ✅ Tenants, datacenters, per-tenant datacenter grants (Org VDC equivalent), compute profiles · 🗓️ quota enforcement on grants | 🗓️ Reservations/guarantees and overcommit policies |
 | **Identity** | ✅ OIDC login via Keycloak · ✅ built-in roles · 🗓️ local users managed in Muxon · 🗓️ Active Directory/LDAP wizard · 🗓️ custom roles · 🗓️ API tokens | 🗓️ Entra ID/Okta/SAML brokering, MFA policy, multiple directories, delegated administration |
 | **Virtual machines** | ✅ Create, power, console, ISO, publish as template, cloud-init/sysprep customization · 🗓️ snapshots, reconfigure, disks/NICs, metrics, adopt existing Proxmox VMs | 🗓️ Placement policies (host groups, affinity, GPU/PCI), maintenance-mode evacuation |
-| **Stacks & blueprints** (vApps) | ✅ Stacks · 🗓️ stack power operations · 🗓️ simple YAML blueprints | 🗓️ Versioned, governed blueprints with request forms and day-2 actions |
+| **Stacks & blueprints** (vApps) | ✅ Stacks · 🗓️ stack power operations · ✅ [YAML blueprints](../user-guide/blueprints.md) | 🗓️ Versioned, governed blueprints with request forms and day-2 actions |
 | **Self-service governance** | Users deploy within their quota | 🗓️ Approval workflows, leases/expiry and reclaim |
 | **Catalog** | ✅ Content libraries, templates, ISOs, datacenter distribution | 🗓️ Catalog item approval and lineage |
 | **Networking** | ✅ VPCs, subnets, security groups (Proxmox SDN or VLAN) · 🧪 internet and NAT gateways, floating IPs, L4 load balancer on a single edge node · 🗓️ basic IPsec site-to-site VPN | 🗓️ HA edge pair, multi-tunnel VPN with failover, WireGuard, BGP, VPC peering |
