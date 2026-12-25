@@ -22,12 +22,12 @@ Nexus is not a fork. It runs Core's API unchanged and adds endpoints and feature
 | **Tenancy** | ✅ Tenants, datacenters, per-tenant datacenter grants (Org VDC equivalent), compute profiles · 🗓️ quota enforcement on grants | 🗓️ Reservations/guarantees and overcommit policies |
 | **Identity** | ✅ OIDC login via Keycloak · ✅ built-in roles · 🗓️ local users managed in Muxon · 🗓️ Active Directory/LDAP wizard · 🗓️ custom roles · 🗓️ API tokens | 🗓️ Entra ID/Okta/SAML brokering, MFA policy, multiple directories, delegated administration |
 | **Virtual machines** | ✅ Create, power, console, ISO, publish as template, cloud-init/sysprep customization · 🗓️ snapshots, reconfigure, disks/NICs, metrics, adopt existing Proxmox VMs | 🗓️ Placement policies (host groups, affinity, GPU/PCI), maintenance-mode evacuation |
-| **Stacks & blueprints** (vApps) | ✅ Stacks · 🗓️ stack power operations · 🗓️ simple YAML blueprints | 🗓️ Versioned, governed blueprints with request forms and day-2 actions |
+| **Stacks & blueprints** (vApps) | ✅ Stacks · 🗓️ stack power operations · ✅ [YAML blueprints](../user-guide/blueprints.md) | 🗓️ Versioned, governed blueprints with request forms and day-2 actions |
 | **Self-service governance** | Users deploy within their quota | 🗓️ Approval workflows, leases/expiry and reclaim |
 | **Catalog** | ✅ Content libraries, templates, ISOs, datacenter distribution | 🗓️ Catalog item approval and lineage |
-| **Networking** | ✅ VPCs, subnets, security groups (Proxmox SDN or VLAN) · 🧪 internet and NAT gateways, floating IPs, L4 load balancer on a single edge node · 🗓️ basic IPsec site-to-site VPN | 🗓️ HA edge pair, multi-tunnel VPN with failover, WireGuard, BGP, VPC peering |
+| **Networking** | ✅ VPCs, subnets, security groups (Proxmox SDN or VLAN) · 🧪 internet and NAT gateways, floating IPs, L4 load balancer, basic IPsec site-to-site VPN on a single edge node | 🗓️ HA edge pair, multi-tunnel VPN with failover, WireGuard, BGP, VPC peering |
 | **Storage & data protection** | ✅ Storage classes and discovery · 🗓️ volumes and VM snapshots | 🗓️ Proxmox Backup Server policies with self-service restore |
-| **Cost** | 🗓️ Resource usage per tenant | 🗓️ Showback by compute profile and storage class, cost at request time, reports |
+| **Cost** | 🗓️ Resource usage per tenant | ✅ [Showback](../admin-guide/showback.md) by compute profile and storage class, cost at request time, reports |
 | **Integrations** | 🗓️ Webhooks | 🗓️ ServiceNow, Infoblox/phpIPAM, DNS registration |
 | **Operations** | 🗓️ Task history, audit log viewer, Prometheus metrics, alerts | 🗓️ Audit export to syslog/SIEM, compliance reports |
 | **Automation** | ✅ REST API (OpenAPI) · 🗓️ Terraform provider and CLI | — |
@@ -46,7 +46,7 @@ Rows marked 🗓️ are on the roadmap and not yet released. Check the release n
 ## Deployment and licensing
 
 - **Core** is free and open source under the Apache License 2.0.
-- **Nexus** is an annual subscription licensed per managed CPU socket, delivered as a signed license file. If you exceed the licensed sockets, Muxon shows a warning and allows a grace period; running workloads are never stopped. If a license expires, Nexus features become read-only and Core features keep working.
+- **Nexus** is an annual subscription licensed per managed CPU socket, delivered as a signed license file. If you exceed the licensed sockets, Muxon shows a warning and allows a grace period; running workloads are never stopped. If a license expires, Nexus features become read-only and Core features keep working. See [Enterprise license](../admin-guide/enterprise-license.md).
 
 ## Web console differences
 
