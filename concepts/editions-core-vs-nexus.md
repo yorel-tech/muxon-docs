@@ -25,7 +25,7 @@ Nexus is not a fork. It runs Core's API unchanged and adds endpoints and feature
 | **Stacks & blueprints** (vApps) | ✅ Stacks · 🗓️ stack power operations · ✅ [YAML blueprints](../user-guide/blueprints.md) | 🗓️ Versioned, governed blueprints with request forms and day-2 actions |
 | **Self-service governance** | Users deploy within their quota | 🗓️ Approval workflows, leases/expiry and reclaim |
 | **Catalog** | ✅ Content libraries, templates, ISOs, datacenter distribution | 🗓️ Catalog item approval and lineage |
-| **Networking** | ✅ VPCs, subnets, security groups (Proxmox SDN or VLAN) · 🧪 internet and NAT gateways, floating IPs, L4 load balancer on a single edge node · 🗓️ basic IPsec site-to-site VPN | 🗓️ HA edge pair, multi-tunnel VPN with failover, WireGuard, BGP, VPC peering |
+| **Networking** | ✅ VPCs, subnets, security groups (Proxmox SDN or VLAN) · 🧪 internet and NAT gateways, floating IPs, L4 load balancer, basic IPsec site-to-site VPN on a single edge node | 🗓️ HA edge pair, multi-tunnel VPN with failover, WireGuard, BGP, VPC peering |
 | **Storage & data protection** | ✅ Storage classes and discovery · 🗓️ volumes and VM snapshots | 🗓️ Proxmox Backup Server policies with self-service restore |
 | **Cost** | 🗓️ Resource usage per tenant | ✅ [Showback](../admin-guide/showback.md) by compute profile and storage class, cost at request time, reports |
 | **Integrations** | 🗓️ Webhooks | 🗓️ ServiceNow, Infoblox/phpIPAM, DNS registration |
