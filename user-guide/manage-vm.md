@@ -31,3 +31,16 @@ seconds, unless you keep the pointer on it. The task stays in the VM's recent ta
 An action such as `detach-iso` returns the job's ID as `operation_id`. Follow it with
 `GET /api/v1/tenants/{tenantId}/jobs/{operation_id}`, or list the VM's tasks with
 `GET /api/v1/tenants/{tenantId}/jobs?entityId={vmId}`.
+
+## Give a VM an expiry date
+
+Choose **Set expiry date** in the VM's actions, or pick a date when you create the VM. Muxon emails
+whoever set the date 7 days before, 1 day before and when it has passed, if your installation can send
+email. Then it stops the VM and keeps it with its disks. To use the VM again, choose **Change expiry
+date**, pick a later date and start the VM.
+
+A date on a stack counts for all its VMs. Set it when you deploy a blueprint, or later with
+`PUT /api/v1/tenants/{tenantId}/datacenters/{datacenterId}/stacks/{stackId}/lease`.
+
+In Enterprise, your administrator can set a default and a longest length, and limit how often a date can
+be moved later. They can also have expired VMs deleted. The VM's page then shows when.
