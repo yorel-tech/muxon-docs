@@ -32,9 +32,9 @@ An endpoint with no declared requirement is rejected with HTTP 403, and the API 
 | Role | Scope | Holds |
 |---|---|---|
 | `system:admin` | system | Every action, including actions added by the enterprise edition and by plugins. In Enterprise it covers less inside a tenant, see [System administrators inside a tenant](#system-administrators-inside-a-tenant). |
-| `tenant:admin` | tenant | Every tenant-scoped action: VMs, compute profiles, content libraries, VPCs and their contents, subnet access, IPAM, stacks, tenant users and tenant roles. |
-| `workload:operator` | tenant | Create and operate VMs (`vm:create`, `vm:read`, `vm:edit`, `vm:manage`, `vm:console`), `compute_profile:read`, `compute_profile:edit`, `content_library:read`, read networking (`vpc:read`), and manage stacks (`stack:read`, `stack:edit`, `stack:manage`). Cannot change networks. |
-| `workload:user` | tenant | Read-only: `vm:read`, `vm:console`, `compute_profile:read`, `content_library:read`, `vpc:read`, `stack:read`. |
+| `tenant:admin` | tenant | Every tenant-scoped action: VMs, compute profiles, content libraries, VPCs and their contents, subnet access, IPAM, stacks, blueprints, tenant users and tenant roles. |
+| `workload:operator` | tenant | Create and operate VMs (`vm:create`, `vm:read`, `vm:edit`, `vm:manage`, `vm:console`), `compute_profile:read`, `compute_profile:edit`, `content_library:read`, read networking (`vpc:read`), manage stacks (`stack:read`, `stack:edit`, `stack:manage`), and read and deploy blueprints (`blueprint:read`). Cannot change networks or blueprints. |
+| `workload:user` | tenant | Read-only: `vm:read`, `vm:console`, `compute_profile:read`, `content_library:read`, `vpc:read`, `stack:read`, `blueprint:read`. |
 
 ### Networking and stack permissions
 
@@ -43,10 +43,11 @@ An endpoint with no declared requirement is rejected with HTTP 403, and the API 
 | `vpc:read` | List and read VPCs and everything inside them, and the tenant's effective network capabilities. |
 | `vpc:manage` | Create and delete VPCs. |
 | `vpc:edit` | Update a VPC. |
-| `network:edit` | Create, update and delete subnets, route tables, security groups and rules, internet and NAT gateways, floating IPs and load balancers inside a VPC. |
+| `network:edit` | Create, update and delete subnets, route tables, security groups and rules, internet and NAT gateways, floating IPs, load balancers and VPN tunnels inside a VPC. |
 | `subnet_rbac:manage` | Grant and revoke access to a subnet. |
 | `ipam:manage` | Create and release IPAM prefix delegations. |
 | `stack:read` / `stack:edit` / `stack:manage` | Read, update, and create or delete stacks. |
+| `blueprint:read` / `blueprint:manage` | Read, and create, edit or delete blueprints. Deploying one needs `blueprint:read`, `stack:manage` and `vm:manage`. |
 | `network_policy:read` / `network_policy:manage` | Read and change a tenant's network policy (system administrators). |
 | `network_operation:read` / `network_operation:reconcile` | Inspect and reconcile provider network operations (system administrators). |
 | `task:read` / `task:manage` | Read, create and cancel orchestration tasks across all tenants (system administrators). Tenant users follow their work through the resource itself, such as the VM. |
@@ -114,6 +115,8 @@ An endpoint with no declared requirement is rejected with HTTP 403, and the API 
 | `stack:read` | tenant | Read stacks |
 | `stack:edit` | tenant | Edit stacks |
 | `stack:manage` | tenant | Manage stacks (create/delete) |
+| `blueprint:read` | tenant | Read blueprints |
+| `blueprint:manage` | tenant | Create, edit and delete blueprints |
 | `vpc:read` | tenant | Read VPCs and subnets |
 | `vpc:edit` | tenant | Edit VPCs and subnets |
 | `vpc:manage` | tenant | Manage VPCs (create/delete) |
@@ -124,7 +127,7 @@ An endpoint with no declared requirement is rejected with HTTP 403, and the API 
 | `public_ip_pool:manage` | system | Manage public IP pools |
 | `network_edge_node:manage` | system | Manage network edge nodes |
 | `datacenter_network_capabilities:manage` | system | Manage datacenter network capabilities |
-| `network:edit` | tenant | Create, update and delete resources inside a VPC (subnets, routes, security groups, gateways, floating IPs, load balancers) |
+| `network:edit` | tenant | Create, update and delete resources inside a VPC (subnets, routes, security groups, gateways, floating IPs, load balancers, VPN tunnels) |
 | `ipam:manage` | tenant | Manage IPAM prefix delegations |
 | `network_operation:read` | system | Read provider network operations |
 | `network_operation:reconcile` | system | Reconcile provider network operations |
@@ -184,7 +187,7 @@ ORDER BY a.created_at DESC LIMIT 50;
 
 ## Service accounts
 
-Use a service account when a script or CI job calls the API without a person signing in. It is a Keycloak client with its own secret. Muxon has no API keys of its own.
+Use a service account when a script or CI job calls the API without a person signing in. It is a Keycloak client with its own secret. To call the API as yourself instead, use an [API token](#api-tokens).
 
 1. In the Keycloak admin console, open the realm Muxon uses and create a client, for example `muxon-ci`. Turn on **Client authentication** and **Service accounts roles**, and turn off **Standard flow** and **Direct access grants**.
 2. Copy the secret from the client's **Credentials** tab into your CI system's secret store.
@@ -210,3 +213,31 @@ A service account with a tenant role can only use that tenant's paths, `/api/v1/
 `workload:operator` is enough to create, operate and delete VMs. Avoid `tenant:admin`, which can also add users.
 
 To remove access, delete the account from the tenant's users, or disable the client in Keycloak. Set `expiresAt` on the binding for temporary access.
+
+## Custom roles
+
+A custom role is a name and a list of permissions. Use one when the built-in roles give too much or too little.
+
+1. In the system portal, open **Roles** and choose **New role**, or **Copy** a built-in role.
+2. Choose the kind. A **tenant role** is given to someone in a tenant and cannot hold system permissions. A **platform role** is given to a system user.
+3. Choose the permissions.
+
+The role then appears wherever you add users. Tenants see the tenant roles on their **Roles** page but cannot change them. A role's name cannot be changed, and a role cannot be deleted while someone holds it.
+
+Only a system administrator can give any role. Anyone else who manages users can give only roles whose permissions they hold themselves.
+
+## API tokens
+
+An API token lets a script, the CLI or Terraform call the API as you, with your roles.
+
+1. In either portal, open **API tokens** and choose **New token**.
+2. Copy the token. It is shown once.
+3. Send it with each request:
+
+   ```bash
+   curl -H "Authorization: Bearer $MUXON_TOKEN" "$MUXON_URL/api/v1/tenants"
+   ```
+
+A token expires after at most one year (90 days by default). Revoke it on the same page. System administrators can see and revoke everyone's tokens. A token stops working when its owner loses the role, or within a minute of the account being disabled or deleted in Keycloak. A token cannot create or revoke tokens.
+
+For automation that should be limited to one tenant, use a [service account](#service-accounts).

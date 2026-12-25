@@ -36,6 +36,12 @@ Muxon refuses it when it does not fit.
 An adopted VM keeps its network settings from Proxmox. It is not on a Muxon subnet, so Muxon's
 security groups and floating IPs do not apply to it.
 
+Muxon can resize and remove only disks that are attached as SCSI disks on Proxmox, with `scsi0` as the
+boot disk. Other disks of an adopted VM show **managed on the hypervisor**. Change those on Proxmox.
+
+An adopted VM gets no expiry date, also when the tenant's rules give one to new VMs. You can set one
+afterwards.
+
 If **Adopt** is off, the reason is below the VM's name. Usually Proxmox is busy with the VM, for
 example with a backup.
 
