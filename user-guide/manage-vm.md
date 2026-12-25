@@ -39,8 +39,8 @@ whoever set the date 7 days before, 1 day before and when it has passed, if your
 email. Then it stops the VM and keeps it with its disks. To use the VM again, choose **Change expiry
 date**, pick a later date and start the VM.
 
-A date on a stack counts for all its VMs. Set it when you deploy a blueprint, or later with
-`PUT /api/v1/tenants/{tenantId}/datacenters/{datacenterId}/stacks/{stackId}/lease`.
+A date on a stack counts for all its VMs, and replaces dates that they have. Set it when you create the
+stack or deploy a blueprint, or choose **Set expiry date** on the stack's page.
 
 In Enterprise, your administrator can set a default and a longest length, and limit how often a date can
 be moved later. They can also have expired VMs deleted. The VM's page then shows when.
