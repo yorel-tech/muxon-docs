@@ -46,7 +46,7 @@ Rows marked 🗓️ are on the roadmap and not yet released. Check the release n
 ## Deployment and licensing
 
 - **Core** is free and open source under the Apache License 2.0.
-- **Nexus** is an annual subscription licensed per managed CPU socket, delivered as a signed license file. If you exceed the licensed sockets, Muxon shows a warning and allows a grace period; running workloads are never stopped. If a license expires, Nexus features become read-only and Core features keep working.
+- **Nexus** is an annual subscription licensed per managed CPU socket, delivered as a signed license file. If you exceed the licensed sockets, Muxon shows a warning and allows a grace period; running workloads are never stopped. If a license expires, Nexus features become read-only and Core features keep working. See [Enterprise license](../admin-guide/enterprise-license.md).
 
 ## Web console differences
 

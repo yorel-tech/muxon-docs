@@ -9,7 +9,7 @@ This document assumes you have access to the **`muxon-nexus`** Helm chart and co
 ## Prerequisites
 
 - **Muxon Core** running and healthy (database migrated, OIDC working).
-- **Enterprise license** and images for Nexus services (API gateway, director, etc.) as provided by your vendor.
+- **Enterprise license file** and images for Nexus services as provided by your vendor.
 - Same baseline requirements as Core for your chosen platform: **Docker** or **Kubernetes + Helm**, or the **enterprise appliance** image.
 - **Helm 3.14+** if using Kubernetes (parent chart bundles `muxon-core` as a dependency).
 
@@ -141,6 +141,13 @@ You can still override Helm values by placing **`/etc/muxon/helm-values.override
 
 ---
 
+## Install the license
+
+Enterprise features are read-only until you install your license in the system console under
+**Platform > License**. See [Enterprise license](enterprise-license.md).
+
+---
+
 ## Verifying Nexus features
 
 - Confirm enterprise **feature flags** or config maps created by the chart (name varies by release).
@@ -156,6 +163,7 @@ You can still override Helm values by placing **`/etc/muxon/helm-values.override
 | Subchart values ignored | Keys must be under `muxon-core:` in the parent values file. |
 | `set-file` has no effect | Use `muxon-core.bootstrap.initialConfigYaml=...`, not `bootstrap.initialConfigYaml` alone. |
 | Image pull errors | `muxon-core.image.repository` / `tag` must match your registry after `package-helm.sh` rewrites. |
-| Core works, Nexus pods crash | Enterprise image names, pull secrets, and license volumes — see enterprise documentation. |
+| Core works, Nexus pods crash | Enterprise image names and pull secrets. A missing license does not stop a pod. |
+| Changes fail with `LICENSE_READ_ONLY` | [Enterprise license](enterprise-license.md) |
 
 For Core-only installation and cloud-init examples, see [Install Muxon Core](install-core.md).

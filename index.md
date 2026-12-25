@@ -45,6 +45,7 @@ Install, configure, and operate the platform.
 | [Overview](admin-guide/overview.md) | Audience and documentation map |
 | [Install Core](admin-guide/install-core.md) | Docker, Kubernetes/Helm, appliance |
 | [Install Nexus](admin-guide/install-nexus.md) | Enterprise Helm deployment |
+| [Enterprise License](admin-guide/enterprise-license.md) | Install, renew, socket count |
 | [Proxmox Appliance Deploy](admin-guide/proxmox-appliance-deploy.md) | Proxmox-specific appliance |
 | [Configuration](admin-guide/configuration.md) | System settings |
 | [Identity and Access](admin-guide/identity-and-access.md) | IdP, roles, RBAC |
