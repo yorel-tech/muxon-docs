@@ -57,6 +57,7 @@ Install, configure, and operate the platform.
 | [Tenants and Projects](admin-guide/tenants-and-projects.md) | Multi-tenancy setup |
 | [Content Library Publish](admin-guide/content-library-publish-guide.md) | Template publishing |
 | [Guest Customization Templates](admin-guide/guest-customization-templates.md) | Cloud-init / sysprep templates |
+| [Costs and Price Lists](admin-guide/showback.md) | Showback per tenant (Enterprise) |
 | [Monitoring and Logging](admin-guide/monitoring-and-logging.md) | Observability |
 | [Backup and DR](admin-guide/backup-and-dr.md) | Backup strategy |
 | [Upgrades and Migrations](admin-guide/upgrades-and-migrations.md) | Version upgrades |

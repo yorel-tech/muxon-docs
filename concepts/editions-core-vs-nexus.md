@@ -27,7 +27,7 @@ Nexus is not a fork. It runs Core's API unchanged and adds endpoints and feature
 | **Catalog** | ✅ Content libraries, templates, ISOs, datacenter distribution | 🗓️ Catalog item approval and lineage |
 | **Networking** | ✅ VPCs, subnets, security groups (Proxmox SDN or VLAN) · 🧪 internet and NAT gateways, floating IPs, L4 load balancer on a single edge node · 🗓️ basic IPsec site-to-site VPN | 🗓️ HA edge pair, multi-tunnel VPN with failover, WireGuard, BGP, VPC peering |
 | **Storage & data protection** | ✅ Storage classes and discovery · 🗓️ volumes and VM snapshots | 🗓️ Proxmox Backup Server policies with self-service restore |
-| **Cost** | 🗓️ Resource usage per tenant | 🗓️ Showback by compute profile and storage class, cost at request time, reports |
+| **Cost** | 🗓️ Resource usage per tenant | ✅ [Showback](../admin-guide/showback.md) by compute profile and storage class, cost at request time, reports |
 | **Integrations** | 🗓️ Webhooks | 🗓️ ServiceNow, Infoblox/phpIPAM, DNS registration |
 | **Operations** | 🗓️ Task history, audit log viewer, Prometheus metrics, alerts | 🗓️ Audit export to syslog/SIEM, compliance reports |
 | **Automation** | ✅ REST API (OpenAPI) · 🗓️ Terraform provider and CLI | — |
