@@ -20,6 +20,7 @@ Open the tenant and choose **Leases**. Every field is optional:
 - **Default length in days**: new VMs and stacks get this when their creator picks no date.
 - **Longest length in days**: how far ahead a date can be. Every new VM and stack then has a date.
 - **Number of renewals**: how often users can move a date later.
+- **Renewals without approval**: later renewals wait until someone [approves](approvals.md) them.
 - **Delete expired VMs after days**: expired VMs are stopped and kept until you fill this in.
 
 VMs and stacks that exist keep running without a date. **Apply to existing VMs** gives them one, counted
