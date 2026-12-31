@@ -22,7 +22,7 @@ Nexus is not a fork. It runs Core's API unchanged and adds endpoints and feature
 | **Tenancy** | ✅ Tenants, datacenters, per-tenant datacenter grants (Org VDC equivalent), compute profiles · 🗓️ quota enforcement on grants | 🗓️ Reservations/guarantees and overcommit policies |
 | **Identity** | ✅ OIDC login via Keycloak · ✅ built-in roles · 🗓️ local users managed in Muxon · 🗓️ Active Directory/LDAP wizard · 🗓️ custom roles · 🗓️ API tokens | 🗓️ Entra ID/Okta/SAML brokering, MFA policy, multiple directories, delegated administration |
 | **Virtual machines** | ✅ Create, power, console, ISO, publish as template, cloud-init/sysprep customization, adopt existing Proxmox VMs · 🗓️ snapshots, reconfigure, disks/NICs, metrics | 🗓️ Placement policies (host groups, affinity, GPU/PCI), maintenance-mode evacuation |
-| **Stacks & blueprints** (vApps) | ✅ Stacks · 🗓️ stack power operations · ✅ [YAML blueprints](../user-guide/blueprints.md) | 🗓️ Versioned, governed blueprints with request forms and day-2 actions |
+| **Stacks & blueprints** (vApps) | ✅ Stacks · 🗓️ stack power operations · ✅ [YAML blueprints](../user-guide/blueprints.md) | ✅ [Published blueprints](../admin-guide/published-blueprints.md) with versions, sharing, request forms, approval and limits on day-2 actions |
 | **Self-service governance** | Users deploy within their quota · ✅ expiry dates for VMs and stacks | ✅ [Approval rules](../admin-guide/approvals.md) on size, template and cost · ✅ [lease rules](../admin-guide/tenants-and-projects.md#limit-how-long-vms-run-enterprise) with reclaim |
 | **Catalog** | ✅ Content libraries, templates, ISOs, datacenter distribution | 🗓️ Catalog item approval and lineage |
 | **Networking** | ✅ VPCs, subnets, security groups (Proxmox SDN or VLAN) · 🧪 internet and NAT gateways, floating IPs, L4 load balancer, basic IPsec site-to-site VPN on a single edge node | 🗓️ HA edge pair, multi-tunnel VPN with failover, WireGuard, BGP, VPC peering |
@@ -50,4 +50,4 @@ Rows marked 🗓️ are on the roadmap and not yet released. Check the release n
 
 ## Web console differences
 
-The web console is the same application in both editions. On Nexus it shows the additional screens (approvals, showback, backup policies, advanced networking) when the matching capability is present in `/api/v1/info`.
+The web console is the same application in both editions. On Nexus it shows the additional screens (approvals, published blueprints, showback, backup policies, advanced networking) when the matching capability is present in `/api/v1/info`.

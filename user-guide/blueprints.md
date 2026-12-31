@@ -34,6 +34,12 @@ Muxon first checks all the VMs together: quota, storage classes, subnet access a
 fails, it creates nothing. After that it creates the VMs at the same time. If a VM cannot be started,
 the others go on, and the result shows which one to delete and try again.
 
+## Published blueprints (Enterprise)
+
+In Muxon Enterprise, the list **Published blueprints** at the top of the page has blueprints that the platform team or your tenant administrators [publish](../admin-guide/published-blueprints.md). You deploy them the same way. Some inputs appear only when another one has a certain value. You always get the newest version, and the page of the stack shows which one it was.
+
+The blueprint can rule out some actions on its VMs, such as resizing. They are then turned off, and the page of the VM names them. Ask the publisher of the blueprint if you need one.
+
 ## Example
 
 ```yaml
@@ -96,6 +102,8 @@ Deployed as stack `shop` with two web servers, this creates `shop-web-1`, `shop-
 | `default` | Used when no value is given. An input without a default is required. |
 | `options` | The only values allowed. |
 | `minimum`, `maximum` | Limits of an `integer`. |
+| `minLength`, `maxLength` | Limits for the length of a `string`. |
+| `pattern` | Expression in [RE2 syntax](https://github.com/google/re2/wiki/Syntax) that a whole `string` must match, such as `[0-9]{4}`. |
 | `secret` | `true` for a password. Muxon does not store the value with the blueprint or the stack. |
 
 A password must come from a secret input, and a secret input can be used only for a password in
