@@ -40,10 +40,14 @@ the VM's status and that your role allows.
 - **Start** runs a stopped VM. An expired VM needs a later expiry date first.
 - **Stop** ends everything that runs on the VM and keeps its disks.
 - **Restart** also helps when a VM shows **ERROR** after an action failed.
-- **Delete** removes the VM with all its disks and snapshots. You cannot undo this. The VM stays in the
-  list as **DELETED**.
+- **Delete** removes the VM with all its disks and snapshots. You cannot undo this, unless the VM has
+  [backups](backups.md#get-back-a-deleted-vm). The VM stays in the list as **DELETED**.
 
 Stop, Restart and Delete ask you to confirm. Save your work inside the VM first.
+
+## Back up and restore a VM (Enterprise)
+
+See [Back Up and Restore a VM](backups.md).
 
 ## Give a VM an expiry date
 
