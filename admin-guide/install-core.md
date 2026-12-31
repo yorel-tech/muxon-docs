@@ -32,7 +32,7 @@ On first start, the **bootstrap-initializer** runs before the backend services: 
 
 - A computer or server with **64-bit x86** (typical PC or VM).
 - **Network**: stable connectivity; for production, DNS and TLS certificates where users access the UI and APIs.
-- **Firewall**: allow inbound **443** for Docker Compose, which serves everything on one HTTPS address. Helm uses **8080** (core-services HTTP); the appliance may use NodePort/Ingress (see your values).
+- **Firewall**: allow inbound **443** for Docker Compose, which serves everything on one HTTPS address. Kubernetes and the appliance do the same.
 
 ### Docker Compose
 
@@ -49,9 +49,10 @@ docker compose version
 
 ### Kubernetes and Helm
 
-- A working **Kubernetes** cluster (1.28+ recommended).
+- A working **Kubernetes** cluster, 1.30 or later, with a default storage class and something that gives a service of the type `LoadBalancer` an address. k3s has both. Turn off its Traefik (`--disable traefik`), because Muxon needs port 443.
+- About 6 GB of free memory for one copy of everything.
 - **`kubectl`** configured to talk to your cluster (`kubectl get nodes`).
-- **Helm** 3.14+ (`helm version`).
+- **Helm** 3.14 or later (`helm version`).
 
 You need permission to create namespaces, secrets, config maps, deployments, services, and (if using bundled Postgres) persistent volumes.
 
@@ -88,7 +89,7 @@ Templates:
 
 ## Option A — Docker Compose
 
-Compose is the way to run all of Muxon Core. It starts the web console, the API, the worker that carries out VM jobs, the VM console proxy and an HTTPS gateway, plus PostgreSQL and Keycloak if you want the bundled ones. The Helm chart currently installs only the API.
+Compose is the simplest way to run Muxon Core on one server. It starts the web console, the API, the worker that carries out VM jobs, the VM console proxy and an HTTPS gateway, plus PostgreSQL and Keycloak if you want the bundled ones.
 
 Plan for about 6 GB of RAM with the bundled PostgreSQL and Keycloak.
 
@@ -217,73 +218,78 @@ kubectl create secret generic muxon-secrets \
   --from-file=muxon-admin-password=./secrets/muxon-admin-password
 ```
 
-If you **do not** use bundled Keycloak, you can omit `keycloak-admin-password` and `muxon-admin-password` **only if** `keycloak.enabled` is `false` in Helm values. Otherwise Keycloak needs both keys and does not start without them.
+The last two are only for the bundled Keycloak. Add `muxon-tenant-admin-password` if the tenant administrator is another user than the system administrator. Add `muxon-metrics-token` if a Prometheus server reads `/metrics`.
 
-If you upgrade a release that uses bundled Keycloak, add `muxon-admin-password` to the existing Secret first.
+Keep a copy of these files. Without the passphrase, the passwords stored in Muxon cannot be read.
 
-### Step 4 — Choose internal vs external data services
+### Step 4 — Write the values file
 
-**A) Bundled Postgres and Keycloak** — use a values fragment `my-values.yaml`:
+`my-values.yaml` with the bundled PostgreSQL and Keycloak:
 
 ```yaml
-postgres:
-  enabled: true
-keycloak:
-  enabled: true
-  adminExistingSecret: muxon-secrets
-  adminSecretKey: keycloak-admin-password
-  loginSecretKey: muxon-admin-password
-
+# The name or IP address that browsers will use
+publicHost: muxon.example.com
 bootstrap:
-  existingSecret: muxon-secrets
   initialConfig:
-    issuerUri: "http://keycloak:8085/realms/muxon-local"
-    datasourceUrl: "jdbc:postgresql://postgres:5432/muxon"
+    systemAdminUserName: admin@example.com
 ```
 
-**B) External Postgres / IdP** — disable bundled services and point URLs at your endpoints:
+With your own database and identity provider, add:
 
 ```yaml
 postgres:
   enabled: false
 keycloak:
   enabled: false
-
+database:
+  url: jdbc:postgresql://db.example.com:5432/muxon
+  username: muxon
 bootstrap:
-  existingSecret: muxon-secrets
   initialConfig:
-    issuerUri: "https://idp.example.com/realms/myrealm"
-    datasourceUrl: "jdbc:postgresql://db.example.com:5432/muxon"
+    issuerUri: https://idp.example.com/realms/myrealm
 ```
 
-Adjust `image.repository` / `image.tag` to match the registry where your `core-services` image is stored.
+Other settings that you may need:
+
+| Setting | Meaning |
+|---|---|
+| `gateway.tls.existingSecret` | A secret of the type `kubernetes.io/tls` with your certificate for `publicHost`. Without it, the chart creates its own certificate authority. |
+| `image.prefix`, `image.tag` | The registry and version of the Muxon images. A chart from a release already has the right ones. |
+| `storage.size`, `storage.storageClass` | The volume for uploaded images. |
+| `coreServices.replicas`, `orchestrator.replicas`, `consoleProxy.replicas`, `web.replicas`, `gateway.replicas` | More copies of a service. On more than one server, `storage.accessMode` must be `ReadWriteMany`. |
+
+The values file replaces `initial-config.yaml`. You can still pass a whole file with `--set-file bootstrap.initialConfigYaml=./initial-config.yaml`.
 
 ### Step 5 — Install the chart
 
-From the `muxon-core` repo:
-
 ```bash
-helm upgrade --install muxon ./deploy/helm/muxon-core \
-  --namespace muxon \
-  -f my-values.yaml \
-  --set-file bootstrap.initialConfigYaml=./initial-config.yaml
+helm upgrade --install muxon ./muxon-core-1.2.3.tgz \
+  --namespace muxon -f my-values.yaml --wait --timeout 15m
 ```
 
-If you omit `--set-file`, Helm builds `initial-config.yaml` from `bootstrap.initialConfig` in `values.yaml`.
-
-### Step 6 — Verify
+### Step 6 — Verify and sign in
 
 ```bash
 kubectl -n muxon get pods
-kubectl -n muxon logs deploy/core-services -c bootstrap
-kubectl -n muxon logs deploy/core-services -c core-services --tail=100
-kubectl -n muxon port-forward svc/core-services 8080:8080
-curl -sS http://127.0.0.1:8080/actuator/health
+kubectl -n muxon get service gateway
 ```
 
-With bundled Keycloak, sign in as `admin@muxon.local` with the value of `muxon-admin-password`. Keycloak asks you to choose a new password.
+Every pod is ready, apart from `muxon-bootstrap-1`, which is completed. `EXTERNAL-IP` of the gateway is the address that `publicHost` must lead to.
 
-The deployment uses an **init container** to run bootstrap; the main container sets **`MUXON_SKIP_BOOTSTRAP=1`** so bootstrap is not run twice.
+Without your own certificate, trust the authority of the install in your browser or operating system:
+
+```bash
+kubectl -n muxon get secret muxon-ca -o jsonpath='{.data.tls\.crt}' | base64 -d > muxon-ca.crt
+```
+
+Open `https://<publicHost>` and sign in as the system administrator with the value of `muxon-admin-password`. Keycloak asks you to choose a new password.
+
+If a pod does not start, look at the job that prepares the database, and at the container that waits for it:
+
+```bash
+kubectl -n muxon logs job/muxon-bootstrap-1
+kubectl -n muxon logs deploy/core-services -c settings
+```
 
 ---
 
@@ -310,7 +316,7 @@ echo -n 'your-secret-value' | base64 -w0   # GNU coreutils
 # macOS: echo -n 'your-secret-value' | base64
 ```
 
-If you **omit** secret files, the first-boot script **generates** random files under `/etc/muxon/secrets/`. Retrieve them with `sudo cat` after boot. The first login is `admin@muxon.local` with the password in `/etc/muxon/secrets/muxon-admin-password`, which must be changed at that login.
+If you **omit** secret files, the first-boot script **generates** random files under `/etc/muxon/secrets/`. Retrieve them with `sudo cat` after boot. The first login is `admin@muxon.dev` with the password in `/etc/muxon/secrets/muxon-admin-password`, which must be changed at that login.
 
 ### Interactive wizard (alternative)
 
@@ -347,7 +353,7 @@ cat /etc/muxon/build.env
 ## Upgrading
 
 - **Docker**: in the new kit, run `./muxon.sh upgrade --from <old kit>`. It backs up first. See [Upgrades and Migrations](upgrades-and-migrations.md) and [Backup and DR](backup-and-dr.md).
-- **Helm**: `helm upgrade` with the same secret and config strategy; use `--set-file` if you manage `initial-config.yaml` externally.
+- **Helm**: back up the database, then run `helm upgrade` with the same values file. One job migrates the database. The new pods wait for it, and the old ones run until the new ones are ready.
 - **Appliance**: build a new image from `muxon-build` and follow your migration runbook (backup Postgres first).
 
 ---
@@ -355,7 +361,7 @@ cat /etc/muxon/build.env
 ## Uninstalling
 
 - **Docker Compose**: `docker compose -f compose/muxon.yml down` (add `-v` to remove volumes — **destroys the database, uploaded images and certificates**).
-- **Helm**: `helm uninstall muxon -n muxon` (and delete PVCs if Postgres was enabled).
+- **Helm**: `helm uninstall muxon -n muxon`. It keeps the volume claims `muxon-postgres` and `muxon-data` and the secret `muxon-ca`. Delete them too to **destroy the database, the uploaded images and the certificate authority**.
 - **Appliance**: remove the VM or reinstall the OS image.
 
 ---

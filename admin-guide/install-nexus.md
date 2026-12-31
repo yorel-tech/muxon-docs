@@ -19,7 +19,7 @@ This document assumes you have access to the **`muxon-nexus`** Helm chart and co
 
 The `muxon-nexus` Helm chart typically:
 
-- Deploys enterprise microservices alongside **Muxon Core**.
+- Runs the Enterprise API in place of the one of **Muxon Core**.
 - Pulls **muxon-core** in as a **subchart** (`muxon-core` values are nested under the `muxon-core:` key).
 
 You still pass **secrets** and **initial configuration** for Core using the same model as open-source Core, but with **nested values**.
@@ -31,7 +31,7 @@ Enterprise deployments use a separate init step called **`nexus-initializer`**.
 - It runs the **OSS bootstrap** first (Flyway OSS migrations + initial seed + per-service config files)
 - Then it runs **enterprise migrations** and writes `nexus-services-application.yaml`
 
-In other words, **enterprise can run only `nexus-initializer`** as the init container; you do not need to run `muxon-initializer` separately.
+The chart uses `nexus-initializer` in place of `muxon-initializer`, and `nexus-services` in place of `core-services`. The names in Kubernetes stay the same.
 
 ---
 
@@ -80,38 +80,24 @@ kubectl create secret generic muxon-secrets \
 
 Create `nexus-values.yaml`. **Nest** Core settings under `muxon-core:`.
 
-**Bundled Postgres + Keycloak example:**
+**Bundled PostgreSQL and Keycloak:**
 
 ```yaml
 muxon-core:
-  postgres:
-    enabled: true
-  keycloak:
-    enabled: true
-    adminExistingSecret: muxon-secrets
-    adminSecretKey: keycloak-admin-password
-    loginSecretKey: muxon-admin-password
+  publicHost: muxon.example.com
   bootstrap:
-    existingSecret: muxon-secrets
-  image:
-    repository: your-registry.example.com/core-services
-    tag: "0.1.0"
-
-enterprise:
-  enabled: true
+    initialConfig:
+      systemAdminUserName: admin@example.com
 ```
 
-**External database / IdP:** set `muxon-core.postgres.enabled: false`, `muxon-core.keycloak.enabled: false`, and set `muxon-core.bootstrap.initialConfig` URLs accordingly (or use `--set-file` as below).
+**External database / IdP:** set `muxon-core.postgres.enabled: false`, `muxon-core.keycloak.enabled: false`, and set `muxon-core.database.url` and `muxon-core.bootstrap.initialConfig.issuerUri`. [Install Muxon Core](install-core.md) lists the other settings.
 
-### Step 4 — Install with `initial-config.yaml`
-
-Pass Core’s bootstrap file into the **subchart** using a **double** prefix on `--set-file`:
+### Step 4 — Install
 
 ```bash
 helm upgrade --install muxon-enterprise ./muxon-nexus-0.1.0.tgz \
   --namespace muxon \
-  -f nexus-values.yaml \
-  --set-file muxon-core.bootstrap.initialConfigYaml=./initial-config.yaml
+  -f nexus-values.yaml --wait --timeout 15m
 ```
 
 ### Step 5 — Verify
@@ -121,8 +107,6 @@ kubectl -n muxon get pods
 kubectl -n muxon logs deploy/core-services -c core-services --tail=50
 ```
 
-Inspect Nexus-specific deployments from your chart (`kubectl get deploy -n muxon`).
-
 ---
 
 ## Option C — VM appliance (enterprise variant)
@@ -131,13 +115,7 @@ Build the appliance with the **enterprise** variant so the image contains Nexus 
 
 On first boot, **`muxon-firstboot.sh`** selects **`muxon-nexus-*.tgz`** if present under `/opt/muxon/charts/` and installs it with generated values that enable bundled Postgres and Keycloak for **`muxon-core`**.
 
-Operator **`initial-config.yaml`** is passed with:
-
-```bash
---set-file muxon-core.bootstrap.initialConfigYaml=/etc/muxon/initial-config.yaml
-```
-
-You can still override Helm values by placing **`/etc/muxon/helm-values.overrides.yaml`** on the VM before first boot (merged by the first-boot script).
+You can override Helm values by placing **`/etc/muxon/helm-values.overrides.yaml`** on the VM before first boot (merged by the first-boot script).
 
 ---
 
@@ -162,7 +140,7 @@ Enterprise features are read-only until you install your license in the system c
 |-------|----------------|
 | Subchart values ignored | Keys must be under `muxon-core:` in the parent values file. |
 | `set-file` has no effect | Use `muxon-core.bootstrap.initialConfigYaml=...`, not `bootstrap.initialConfigYaml` alone. |
-| Image pull errors | `muxon-core.image.repository` / `tag` must match your registry after `package-helm.sh` rewrites. |
+| Image pull errors | `muxon-core.image.prefix` / `tag` must match your registry after `package-helm.sh` rewrites. |
 | Core works, Nexus pods crash | Enterprise image names and pull secrets. A missing license does not stop a pod. |
 | Changes fail with `LICENSE_READ_ONLY` | [Enterprise license](enterprise-license.md) |
 

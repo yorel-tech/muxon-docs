@@ -6,7 +6,7 @@ The appliance boots an embedded **k3s** cluster and runs a first-boot initialize
 
 - Imports preloaded container images (if present)
 - Installs the packaged Helm chart under `/opt/muxon/charts/`
-- Reads `/etc/muxon/initial-config.yaml` (if provided) or writes a default
+- Reads `/etc/muxon/appliance.env` and `/etc/muxon/helm-values.overrides.yaml` (if provided)
 - Reads secret files under `/etc/muxon/secrets/` (if provided) or generates them
 
 ---
@@ -134,43 +134,30 @@ write_files:
     content: |
       REPLACE_ME_keycloak_admin_password
 
-  # First password of admin@muxon.local. It must be changed at the first login.
+  # First password of the administrator. It must be changed at the first login.
   - path: /etc/muxon/secrets/muxon-admin-password
     permissions: "0600"
     content: |
       REPLACE_ME_muxon_admin_password
 
-  # --- Initial config ---
-  - path: /etc/muxon/initial-config.yaml
+  # --- Address and administrator ---
+  - path: /etc/muxon/appliance.env
     permissions: "0644"
     content: |
-      muxon:
-        instanceName: "appliance"
-        instanceId: 1
-        system:
-          systemAdminUserName: "admin@muxon.local"
-          idp:
-            name: "default-idp"
-            protocol: "OIDC"
-            metadata:
-              issuerUri: "http://keycloak:8085/realms/muxon-local"
-              clientId: "muxon-api"
-              clientSecret: "provide-in-secrets"
-        tenants:
-          - name: "default"
-            idpName: "default-idp"
-            tenantAdminUserName: "admin@muxon.local"
-        datasource:
-          url: jdbc:postgresql://postgres:5432/muxon
-          username: muxon
-          password: "ignored"
-          driver-class-name: org.postgresql.Driver
+      # The name or IP address that browsers use. Without it: the IP address of the VM.
+      MUXON_PUBLIC_HOST=muxon.example.com
+  - path: /etc/muxon/helm-values.overrides.yaml
+    permissions: "0644"
+    content: |
+      # In the Enterprise appliance, indent these lines below "muxon-core:".
+      bootstrap:
+        initialConfig:
+          systemAdminUserName: admin@example.com
 ```
 
-Notes:
+`muxon-oidc-secret` is the **OIDC client secret** for the Keycloak client `muxon-api` (not the Keycloak admin password).
 
-- `muxon-oidc-secret` is the **OIDC client secret** for the Keycloak client `muxon-api` (not the Keycloak admin password).
-- The datasource password placeholder is not trusted at runtime; the DB password comes from `muxon-db-password`.
+[Install Muxon Core](install-core.md) lists the other settings of the Helm chart.
 
 ### 6.2 Attach the snippet to the VM
 
@@ -235,7 +222,7 @@ sudo tail -n 200 /var/log/cloud-init-output.log
 
 ### Keycloak / realm mismatch
 
-If you use the embedded Keycloak, ensure your `issuerUri` realm matches the realm imported by the chart (for example `muxon-local`).
+If you use the embedded Keycloak, ensure your `issuerUri` realm matches the realm imported by the chart (`muxon-dev`).
 
 ### Secrets recovery
 
