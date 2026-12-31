@@ -17,6 +17,7 @@ In the system portal, open the tenant and choose **Approvals**, then **Add rule*
 |---|---|
 | vCPUs, GB of memory, GB of storage | Each VM |
 | Templates | New VMs from these templates |
+| Published blueprints | Stacks from these [published blueprints](published-blueprints.md), in any version |
 | Monthly cost | The whole request, at today's prices. Needs a [price list](showback.md). |
 
 A limit holds what is above it: with 8 vCPUs, a VM with 8 goes through and one with 9 waits.
@@ -34,6 +35,8 @@ Each rule names who approves:
 
 If a request meets several rules, one approval is enough. It has to come from the platform if one of the rules says so. Nobody can approve their own request, so tenant administrators need someone else too. System administrators who also have a role in the tenant are not held. The audit log records each time a rule did not hold them.
 
+You can also make every new version of a published blueprint wait for a second person. See [Let a second person approve versions](published-blueprints.md#let-a-second-person-approve-versions).
+
 ## Decide on a request
 
 Approvers get an email, if your installation can send email, and see the number of waiting requests next to **Approvals** in the menu. A request shows the VMs, the size before and after, the cost and the reasons.
@@ -49,7 +52,7 @@ A request that nobody decides about ends after 14 days. To change that, set `mux
 
 | Permission | Allows | Built-in role |
 |---|---|---|
-| `approval_rules:manage` | Add, change and delete rules | System administrator |
+| `approval_rules:manage` | Add, change and delete rules, and set whether versions of blueprints need approval | System administrator |
 | `approval:decide_any` | Decide requests of all tenants | System administrator |
 | `approval:decide` | Decide requests of one tenant that wait for the tenant | Tenant administrator |
 

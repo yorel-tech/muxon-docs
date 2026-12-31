@@ -58,6 +58,12 @@ stack or deploy a blueprint, or choose **Set expiry date** on the stack's page.
 In Enterprise, your administrator can set a default and a longest length, and limit how often a date can
 be moved later. They can also have expired VMs deleted. The VM's page then shows when.
 
+## Actions that a blueprint does not allow (Enterprise)
+
+A VM from a [published blueprint](blueprints.md#published-blueprints-enterprise) can have actions turned off, such as
+**Resize** or **Delete**. The VM's page names them. You can always start, stop and restart it, open its console and change
+its expiry date.
+
 ## Requests that need approval (Enterprise)
 
 Your administrator can set rules that hold large or expensive requests: new VMs, blueprints, resizes, added
