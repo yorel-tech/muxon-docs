@@ -32,7 +32,7 @@ Nexus is not a fork. It runs Core's API unchanged and adds endpoints and feature
 | **Operations** | 🗓️ Task history, audit log viewer, Prometheus metrics, alerts | 🗓️ Audit export to syslog/SIEM, compliance reports |
 | **Automation** | ✅ REST API (OpenAPI) · 🗓️ Terraform provider and CLI | — |
 | **Extensibility** | 🧪 Plugin framework | 🗓️ Certified plugins |
-| **Deployment** | ✅ Docker Compose install kit · 🗓️ Proxmox appliance with embedded Keycloak | 🗓️ Supported 3-node high-availability deployment, rolling upgrades |
+| **Deployment** | ✅ Docker Compose install kit · 🗓️ Proxmox appliance with embedded Keycloak | ✅ [Three servers](../admin-guide/high-availability.md): Muxon goes on when one is lost, and is upgraded while people work |
 
 Rows marked 🗓️ are on the roadmap and not yet released. Check the release notes for the current state.
 

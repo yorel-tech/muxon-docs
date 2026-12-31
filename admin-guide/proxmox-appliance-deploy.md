@@ -2,12 +2,15 @@
 
 This guide shows how to deploy the **Muxon appliance QCOW2** on **Proxmox VE** and pass configuration via **Cloud-Init**.
 
-The appliance boots an embedded **k3s** cluster and runs a first-boot initializer that:
+The appliance holds everything it needs, including the container images, so it needs no internet access. It
+installs nothing until it knows what it is for:
 
-- Imports preloaded container images (if present)
-- Installs the packaged Helm chart under `/opt/muxon/charts/`
-- Reads `/etc/muxon/appliance.env` and `/etc/muxon/helm-values.overrides.yaml` (if provided)
-- Reads secret files under `/etc/muxon/secrets/` (if provided) or generates them
+- **Alone:** one server runs all of Muxon.
+- **First of three servers, or joining one:** see [Three appliances](#three-appliances) (Enterprise).
+
+Sign in and run `sudo muxon-setup`, which asks, or let Cloud-Init set it as described below. On the first boot it
+reads `/etc/muxon/appliance.env`, `/etc/muxon/helm-values.overrides.yaml` and the secrets in
+`/etc/muxon/secrets/`, and generates the secrets that are missing.
 
 ---
 
@@ -144,6 +147,8 @@ write_files:
   - path: /etc/muxon/appliance.env
     permissions: "0644"
     content: |
+      # Without a role, the appliance installs nothing and waits for "sudo muxon-setup".
+      MUXON_ROLE=alone
       # The name or IP address that browsers use. Without it: the IP address of the VM.
       MUXON_PUBLIC_HOST=muxon.example.com
   - path: /etc/muxon/helm-values.overrides.yaml
@@ -206,6 +211,47 @@ sudo ls -l /etc/muxon/secrets/
 sudo k3s kubectl get nodes
 sudo k3s kubectl -n muxon get pods
 ```
+
+---
+
+## Three appliances
+
+Three VMs of the Enterprise appliance form one Muxon that goes on when one of them is lost. Read
+[Run Muxon Enterprise on three servers](high-availability.md) first: it lists what you need, such as an NFS share
+and an unused IP address.
+
+1. Create three VMs as above, each with at least 4 CPUs, 8 GB of memory and a disk of 100 GB, **on three different
+   Proxmox nodes** and on storage that is local to each node. With shared storage, losing the storage stops all
+   three. Do not clone a VM that was already set up.
+2. On the first VM, run `sudo muxon-setup`, choose *the first of three servers* and answer the questions. At the end
+   it shows a join code.
+3. On the other two, one after the other, run `sudo muxon-setup`, choose *joins a first server* and enter the code.
+   Each VM needs a host name of its own.
+4. Run `sudo muxon-ha status` on any of them.
+
+With Cloud-Init, put this into `/etc/muxon/appliance.env` of the first VM:
+
+```bash
+MUXON_ROLE=first
+MUXON_HOSTNAME=muxon-1
+MUXON_SHARED_ADDRESS=192.0.2.10
+MUXON_PUBLIC_HOST=muxon.example.com
+MUXON_NFS=nas.example.com:/export/muxon
+MUXON_ADMIN=admin@example.com
+```
+
+and this into the one of the others, with the code that `sudo muxon-ha status --join-code` prints on the first one:
+
+```bash
+MUXON_ROLE=join
+MUXON_HOSTNAME=muxon-2
+MUXON_JOIN_CODE=MUXON1-...
+```
+
+A code ends after 24 hours. All commands of [three servers](high-availability.md) are there as `sudo muxon-ha`, for
+example `sudo muxon-ha drain muxon-2`. If a VM is lost, replace it with a new one from the same image version.
+
+Leave the VMs out of Proxmox HA, so that they never end up on the same node.
 
 ---
 

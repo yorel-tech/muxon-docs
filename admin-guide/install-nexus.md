@@ -113,9 +113,15 @@ kubectl -n muxon logs deploy/core-services -c core-services --tail=50
 
 Build the appliance with the **enterprise** variant so the image contains Nexus charts and images (see **`muxon-build`** `Makefile` / `README.md`, target such as `appliance-enterprise`).
 
-On first boot, **`muxon-firstboot.sh`** selects **`muxon-nexus-*.tgz`** if present under `/opt/muxon/charts/` and installs it with generated values that enable bundled Postgres and Keycloak for **`muxon-core`**.
+Sign in to the VM and run `sudo muxon-setup`, or let Cloud-Init set it up. See
+[Deploy the Muxon appliance on Proxmox](proxmox-appliance-deploy.md).
 
-You can override Helm values by placing **`/etc/muxon/helm-values.overrides.yaml`** on the VM before first boot (merged by the first-boot script).
+---
+
+## Option D — Three servers
+
+Muxon Enterprise can run on three servers, or three appliances, and goes on when one of them is lost. See
+[Run Muxon Enterprise on three servers](high-availability.md).
 
 ---
 
