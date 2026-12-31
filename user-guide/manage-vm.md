@@ -57,3 +57,13 @@ stack or deploy a blueprint, or choose **Set expiry date** on the stack's page.
 
 In Enterprise, your administrator can set a default and a longest length, and limit how often a date can
 be moved later. They can also have expired VMs deleted. The VM's page then shows when.
+
+## Requests that need approval (Enterprise)
+
+Your administrator can set rules that hold large or expensive requests: new VMs, blueprints, resizes, added
+disks and later expiry dates. The form then says why, offers a note for the approver, and its button reads
+**Request approval**.
+
+Nothing changes while a request waits. **My requests** shows what became of it, and you get an email, if your
+installation can send email. An approved request is carried out at once, without a further step by you. You can
+cancel a request while it waits. One that nobody decides about ends by itself, and you can send it again.
