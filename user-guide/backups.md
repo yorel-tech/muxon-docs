@@ -36,7 +36,7 @@ Choose **Restore** next to a backup.
 
 **As a new VM** changes nothing about the old one. Pick a name, a storage class and a network. The network cards of the backup are not restored, and the new VM gets new MAC addresses. Inside, it is a copy: the same host name, accounts and keys. Change them before both run in one network. This matters most in a Windows domain. If you need only a few files, start the new VM, copy the files and delete it.
 
-**Over this VM** goes back to the backup. Stop the VM first. You lose everything that changed on its disks since the backup, and all its snapshots. Muxon backs up the current state before, and does not restore if that fails. Turn this off only for a VM that is broken anyway. The VM keeps its name, network cards, policy and expiry date.
+**Over this VM** goes back to the backup. Stop the VM first. You lose everything that changed on its disks since the backup, all its snapshots, and any disk that you added since. Muxon backs up the current state before, and does not restore if that fails. Turn this off only for a VM that is broken anyway. The VM keeps its name, network cards, policy and expiry date.
 
 The size of the VM comes from the backup and has to fit your quota. A new VM can [need approval](manage-vm.md#requests-that-need-approval-enterprise).
 

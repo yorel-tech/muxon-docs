@@ -69,6 +69,8 @@ Nodes back up one VM after the other. Policies that start at the same time wait 
 
 All policies with the same storage need the same choice.
 
+When the policy decides, Proxmox prunes **all** unprotected backups of its VMs on that storage, also those that other jobs made. To keep older backups of a VM, mark them as protected in Proxmox before you give the VM a policy, or use another storage for the policy.
+
 Choosing the server does not make a legal archive: an administrator of the backup server can still delete.
 
 ### Take over a job from Proxmox
