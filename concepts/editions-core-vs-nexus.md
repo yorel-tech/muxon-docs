@@ -26,7 +26,7 @@ Nexus is not a fork. It runs Core's API unchanged and adds endpoints and feature
 | **Self-service governance** | Users deploy within their quota · ✅ expiry dates for VMs and stacks | ✅ [Approval rules](../admin-guide/approvals.md) on size, template and cost · ✅ [lease rules](../admin-guide/tenants-and-projects.md#limit-how-long-vms-run-enterprise) with reclaim |
 | **Catalog** | ✅ Content libraries, templates, ISOs, datacenter distribution | 🗓️ Catalog item approval and lineage |
 | **Networking** | ✅ VPCs, subnets, security groups (Proxmox SDN or VLAN) · 🧪 internet and NAT gateways, floating IPs, L4 load balancer, basic IPsec site-to-site VPN on a single edge node | 🗓️ HA edge pair, multi-tunnel VPN with failover, WireGuard, BGP, VPC peering |
-| **Storage & data protection** | ✅ Storage classes and discovery · 🗓️ volumes and VM snapshots | 🗓️ Proxmox Backup Server policies with self-service restore |
+| **Storage & data protection** | ✅ Storage classes and discovery · 🗓️ volumes and VM snapshots | ✅ [Backup policies](../admin-guide/vm-backups.md) with [self-service restore](../user-guide/backups.md), on Proxmox Backup Server, NFS or CIFS |
 | **Cost** | 🗓️ Resource usage per tenant | ✅ [Showback](../admin-guide/showback.md) by compute profile and storage class, cost at request time, reports |
 | **Integrations** | 🗓️ Webhooks | 🗓️ ServiceNow, Infoblox/phpIPAM, DNS registration |
 | **Operations** | 🗓️ Task history, audit log viewer, Prometheus metrics, alerts | 🗓️ Audit export to syslog/SIEM, compliance reports |

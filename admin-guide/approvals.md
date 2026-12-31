@@ -22,7 +22,7 @@ In the system portal, open the tenant and choose **Approvals**, then **Add rule*
 
 A limit holds what is above it: with 8 vCPUs, a VM with 8 goes through and one with 9 waits.
 
-Rules apply to new VMs, blueprints, resizes and added disks. A change to an existing VM is checked only for what goes up, against the size it would have afterwards. A blueprint is one request, whatever its number of VMs.
+Rules apply to new VMs, VMs restored from a [backup](vm-backups.md), blueprints, resizes and added disks. A change to an existing VM is checked only for what goes up, against the size it would have afterwards. A blueprint is one request, whatever its number of VMs.
 
 To let users move expiry dates later only with approval, fill in **Renewals without approval** on the tenant's **Leases** tab. With 0, every later date waits. The current date stays in effect while the request waits, and Muxon does not delete the VM in that time.
 
