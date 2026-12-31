@@ -174,7 +174,19 @@ keep running.
 **One of the two can be started again:** start it. Muxon goes on by itself within some minutes. Then replace the
 other one.
 
-**Both are gone for good:** @@RECOVER@@
+**Both are gone for good:** let the server that is left go on alone. Make sure that the other two are off and never
+start again as they were, because the two of them together would go on as a second Muxon. Then run on the server that
+is left:
+
+```bash
+sudo ./muxon-ha.sh recover
+```
+
+Muxon runs again after some minutes, on this server alone. Changes of the last moments before the loss can be missing
+if only a lost server had them. The command prints a join code: add two new servers with it, one after the other,
+soon. Until the first one has joined, the database confirms changes without a second copy, and `status` says so.
+
+**No server is left, or `recover` fails:** install Muxon again and [restore a backup](#back-up-and-restore).
 
 ## Move from one server
 
