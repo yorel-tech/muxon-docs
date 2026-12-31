@@ -59,6 +59,7 @@ Install, configure, and operate the platform.
 | [Content Library Publish](admin-guide/content-library-publish-guide.md) | Template publishing |
 | [Guest Customization Templates](admin-guide/guest-customization-templates.md) | Cloud-init / sysprep templates |
 | [Costs and Price Lists](admin-guide/showback.md) | Showback per tenant (Enterprise) |
+| [Published blueprints](admin-guide/published-blueprints.md) | Offer blueprints to tenants in fixed versions (Enterprise) |
 | [Approvals](admin-guide/approvals.md) | Hold large requests until someone approves them (Enterprise) |
 | [Monitoring and Logging](admin-guide/monitoring-and-logging.md) | Observability |
 | [Backup and DR](admin-guide/backup-and-dr.md) | Backup strategy |
