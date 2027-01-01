@@ -19,7 +19,7 @@ Manage storage backends and classes.
 | Snapshots | Do not prevent a move on Proxmox | A running VM with snapshots cannot be moved |
 | Speed | Depends on the network and the storage | Often faster, with no network in between |
 
-Muxon does not move VMs itself yet. Today you move them in Proxmox, and Muxon follows. VMs that are on shared storage now will also be easier to move when Muxon can do it.
+See [Move VMs to another server](moving-vms.md) for how to move them in Muxon.
 
 ### Which storage
 
