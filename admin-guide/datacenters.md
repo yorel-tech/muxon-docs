@@ -15,6 +15,9 @@ Create and manage datacenters mapped to node clusters.
 
 To decide whether VMs may share memory, and to guarantee capacity to tenants, see [Capacity, Overcommit and Guarantees](capacity.md).
 
+For production, use [shared storage](storage.md#use-shared-storage-in-production) instead of the local disks of
+the servers.
+
 To control which servers run which VMs, see [VM Placement](vm-placement.md).
 
 ## Bring existing VMs into Muxon
