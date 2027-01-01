@@ -63,6 +63,7 @@ Install, configure, and operate the platform.
 | [Published blueprints](admin-guide/published-blueprints.md) | Offer blueprints to tenants in fixed versions (Enterprise) |
 | [Approvals](admin-guide/approvals.md) | Hold large requests until someone approves them (Enterprise) |
 | [Monitoring and Logging](admin-guide/monitoring-and-logging.md) | Observability |
+| [Capacity, Overcommit and Guarantees](admin-guide/capacity.md) | What servers can hold, memory overcommit, guaranteed capacity (Enterprise) |
 | [VM Placement, GPUs and CPU Types](admin-guide/vm-placement.md) | How Muxon chooses servers; placement policies and devices (Enterprise) |
 | [VM Backups](admin-guide/vm-backups.md) | Backup policies, recommended setup and restore tests (Enterprise) |
 | [Backup and DR](admin-guide/backup-and-dr.md) | Backup and recovery of Muxon itself |
