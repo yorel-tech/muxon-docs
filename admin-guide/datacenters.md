@@ -13,6 +13,8 @@ Create and manage datacenters mapped to node clusters.
 - Settings policies; Core vs Nexus overcommit guidance
 - Action links and permissions
 
+To control which servers run which VMs, see [VM Placement](vm-placement.md).
+
 ## Bring existing VMs into Muxon
 
 If your Proxmox cluster already runs VMs, you can give them to tenants without building them again.

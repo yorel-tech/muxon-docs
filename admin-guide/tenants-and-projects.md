@@ -13,6 +13,8 @@ Create and manage tenant isolation.
 - Cross-tenant isolation vs shared services
 - Lifecycle (suspend, delete, archive)
 
+To let a tenant use GPUs, see [VM Placement](vm-placement.md#offer-gpus-and-other-devices-enterprise).
+
 ## Limit how long VMs run (Enterprise)
 
 Open the tenant and choose **Leases**. Every field is optional:

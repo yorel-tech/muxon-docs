@@ -125,6 +125,7 @@ If a field takes only certain values, such as `os.type`, give the `string` input
 | `storageClass` | Storage class of disks that do not name their own. |
 | `disks` | List of `sizeGb` and `storageClass`. |
 | `networks` | List of `subnet` and `securityGroups`. The first is the primary network. |
+| `placementGroup`, `cpuType`, `devices` | Where the VMs run and what hardware they get (Enterprise). See [Placement groups](placement-groups.md#blueprints). |
 | `os` | `type`, `distribution` and `version`. |
 | `customization` | First-boot settings, as in the VM API. See [Guest customization](guest-customization.md). |
 
