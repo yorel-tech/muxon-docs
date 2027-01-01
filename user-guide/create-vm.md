@@ -13,6 +13,8 @@ UI and API steps for provisioning VMs.
 - Network and storage selection
 - Request/response examples (UI + cURL)
 
+To keep VMs on different servers or to use a GPU, see [Placement groups](placement-groups.md).
+
 ## Install from an ISO
 
 Upload the installer ISO to a content library, then in **Create VM** open **Template & ISOs**, turn
