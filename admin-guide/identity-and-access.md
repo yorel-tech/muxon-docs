@@ -33,8 +33,8 @@ An endpoint with no declared requirement is rejected with HTTP 403, and the API 
 |---|---|---|
 | `system:admin` | system | Every action, including actions added by the enterprise edition and by plugins. In Enterprise it covers less inside a tenant, see [System administrators inside a tenant](#system-administrators-inside-a-tenant). |
 | `tenant:admin` | tenant | Every tenant-scoped action: VMs, compute profiles, content libraries, VPCs and their contents, subnet access, IPAM, stacks, blueprints, tenant users and tenant roles. |
-| `workload:operator` | tenant | Create and operate VMs (`vm:create`, `vm:read`, `vm:edit`, `vm:manage`, `vm:console`), `compute_profile:read`, `compute_profile:edit`, `content_library:read`, read networking (`vpc:read`), manage stacks (`stack:read`, `stack:edit`, `stack:manage`), and read and deploy blueprints (`blueprint:read`). Cannot change networks or blueprints. |
-| `workload:user` | tenant | Read-only: `vm:read`, `vm:console`, `compute_profile:read`, `content_library:read`, `vpc:read`, `stack:read`, `blueprint:read`. |
+| `workload:operator` | tenant | Create and operate VMs (`vm:create`, `vm:read`, `vm:edit`, `vm:manage`, `vm:console`), `compute_profile:read`, `compute_profile:edit`, `content_library:read`, read networking (`vpc:read`), manage stacks (`stack:read`, `stack:edit`, `stack:manage`), read and deploy blueprints (`blueprint:read`), and read the tenant's datacenters and quotas (`tenant:datacenter:read`). Cannot change networks or blueprints. |
+| `workload:user` | tenant | Read-only: `vm:read`, `vm:console`, `compute_profile:read`, `content_library:read`, `vpc:read`, `stack:read`, `blueprint:read`, `tenant:datacenter:read` (the tenant's datacenters and quotas). |
 
 ### Networking and stack permissions
 
