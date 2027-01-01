@@ -6,7 +6,8 @@ audience: admin
 # Backup and Disaster Recovery
 
 This page covers the Muxon control plane of a Docker Compose install. Virtual machines and their disks live
-on the hypervisor: back them up with the hypervisor's tools, for example Proxmox Backup Server.
+on the hypervisor. In Muxon Enterprise, use [backup policies](vm-backups.md) for them. In Core, set up backup
+jobs in Proxmox.
 
 ## Take a backup
 
@@ -44,7 +45,7 @@ command above. Use the same host name or IP address, because sign-in is tied to 
 
 Restore a recent archive on a spare server from time to time. Disconnect it from the hypervisors first, or
 use a copy of the network they cannot be reached from: the restored Muxon manages the same virtual machines
-as the original.
+and backup jobs as the original.
 
 The recovery point is the age of your last archive. Changes made on the hypervisor after it are not in Muxon
 until you repeat or adopt them.

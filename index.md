@@ -62,7 +62,9 @@ Install, configure, and operate the platform.
 | [Published blueprints](admin-guide/published-blueprints.md) | Offer blueprints to tenants in fixed versions (Enterprise) |
 | [Approvals](admin-guide/approvals.md) | Hold large requests until someone approves them (Enterprise) |
 | [Monitoring and Logging](admin-guide/monitoring-and-logging.md) | Observability |
-| [Backup and DR](admin-guide/backup-and-dr.md) | Backup strategy |
+| [VM Placement, GPUs and CPU Types](admin-guide/vm-placement.md) | How Muxon chooses servers, placement policies, devices (Enterprise) |
+| [VM Backups](admin-guide/vm-backups.md) | Backup policies, recommended setup and restore tests (Enterprise) |
+| [Backup and DR](admin-guide/backup-and-dr.md) | Backup and recovery of Muxon itself |
 | [Upgrades and Migrations](admin-guide/upgrades-and-migrations.md) | Version upgrades |
 | [Hardening and Compliance](admin-guide/hardening-and-compliance.md) | Security posture |
 | [Troubleshooting](admin-guide/troubleshooting.md) | Common operator issues |
@@ -80,6 +82,8 @@ Tenant workflows in the UI and API.
 | [Projects and Access](user-guide/projects-and-access.md) | Project scope and permissions |
 | [Create VM](user-guide/create-vm.md) | Provision a workload |
 | [Manage VM](user-guide/manage-vm.md) | Lifecycle operations |
+| [Placement Groups, GPUs and CPU Types](user-guide/placement-groups.md) | Keep VMs apart, use a GPU (Enterprise) |
+| [Back Up and Restore a VM](user-guide/backups.md) | Backups, restore and deleted VMs (Enterprise) |
 | [Blueprints](user-guide/blueprints.md) | Deploy a set of VMs as a stack |
 | [Guest Customization](user-guide/guest-customization.md) | OS customization |
 | [Images and Templates](user-guide/images-and-templates.md) | Catalog items |
