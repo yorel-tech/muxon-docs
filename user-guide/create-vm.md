@@ -17,7 +17,7 @@ For a production VM, use a **storage class** on shared storage. Your administrat
 is. If the form shows **Default (NAME)**, disks without a class get that one. Otherwise choose one, because the
 disks may be on a single server, and the VM is down when that server fails.
 
-To keep VMs on different servers or to use a GPU, see [Placement groups](placement-groups.md).
+To keep VMs on different servers, or to use a USB device or a GPU, see [Placement groups](placement-groups.md).
 
 ## Install from an ISO
 

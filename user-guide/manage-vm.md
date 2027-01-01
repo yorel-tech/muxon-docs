@@ -45,6 +45,10 @@ the VM's status and that your role allows.
 
 Stop, Restart and Delete ask you to confirm. Save your work inside the VM first.
 
+## Add or remove a USB device or GPU
+
+See [Use a USB device, a GPU or another CPU](placement-groups.md#use-a-usb-device-a-gpu-or-another-cpu).
+
 ## Back up and restore a VM (Enterprise)
 
 See [Back Up and Restore a VM](backups.md).

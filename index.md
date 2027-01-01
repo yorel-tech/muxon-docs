@@ -64,7 +64,7 @@ Install, configure, and operate the platform.
 | [Approvals](admin-guide/approvals.md) | Hold large requests until someone approves them (Enterprise) |
 | [Monitoring and Logging](admin-guide/monitoring-and-logging.md) | Observability |
 | [Capacity, Overcommit and Guarantees](admin-guide/capacity.md) | What servers can hold, memory overcommit, guaranteed capacity (Enterprise) |
-| [VM Placement, GPUs and CPU Types](admin-guide/vm-placement.md) | How Muxon chooses servers; placement policies and devices (Enterprise) |
+| [VM Placement, Devices and CPU Types](admin-guide/vm-placement.md) | How Muxon chooses servers; USB devices; placement policies and GPUs (Enterprise) |
 | [VM Backups](admin-guide/vm-backups.md) | Backup policies, recommended setup and restore tests (Enterprise) |
 | [Backup and DR](admin-guide/backup-and-dr.md) | Backup and recovery of Muxon itself |
 | [Upgrades and Migrations](admin-guide/upgrades-and-migrations.md) | Version upgrades |
@@ -84,7 +84,7 @@ Tenant workflows in the UI and API.
 | [Projects and Access](user-guide/projects-and-access.md) | Project scope and permissions |
 | [Create VM](user-guide/create-vm.md) | Provision a workload |
 | [Manage VM](user-guide/manage-vm.md) | Lifecycle operations |
-| [Placement Groups, GPUs and CPU Types](user-guide/placement-groups.md) | Keep VMs apart or together; use a GPU (Enterprise) |
+| [Placement Groups, Devices and CPU Types](user-guide/placement-groups.md) | Keep VMs apart or together; use a USB device, or a GPU (Enterprise) |
 | [Back Up and Restore a VM](user-guide/backups.md) | Backups, restore and deleted VMs (Enterprise) |
 | [Blueprints](user-guide/blueprints.md) | Deploy a set of VMs as a stack |
 | [Guest Customization](user-guide/guest-customization.md) | OS customization |

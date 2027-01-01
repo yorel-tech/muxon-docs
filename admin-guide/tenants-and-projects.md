@@ -15,7 +15,7 @@ Create and manage tenant isolation.
 
 To guarantee a part of its limits to a tenant, see [Capacity, Overcommit and Guarantees](capacity.md#guarantee-capacity-to-a-tenant-enterprise).
 
-To let a tenant use GPUs, see [VM Placement](vm-placement.md#offer-gpus-and-other-devices-enterprise).
+To let a tenant use [USB devices](vm-placement.md#offer-usb-devices) or [GPUs](vm-placement.md#offer-gpus-and-other-devices-enterprise), see VM Placement.
 
 ## Limit how long VMs run (Enterprise)
 
