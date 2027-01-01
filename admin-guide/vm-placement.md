@@ -13,6 +13,7 @@ A datacenter is one cluster of servers, and the user chooses the datacenter. Mux
 
 - is down or does not answer,
 - does not have the storage of the VM,
+- has no [room for the VM](capacity.md),
 - a policy, a placement group, the CPU type or a device rules out.
 
 Of the others it takes the one with the most memory that is not given to a VM yet. Servers that are about equal are compared by virtual CPUs per core, then by number of VMs. VMs that Muxon does not manage count too. Servers with free GPUs are kept for VMs that need them, as long as another server has room.

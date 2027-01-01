@@ -10,8 +10,10 @@ Create and manage datacenters mapped to node clusters.
 ## Cover
 - Linking node clusters to datacenters (one per cluster)
 - Capacity definition (CPU/memory/storage)
-- Settings policies; Core vs Nexus overcommit guidance
+- Settings policies
 - Action links and permissions
+
+To decide whether VMs may share memory, and to guarantee capacity to tenants, see [Capacity, Overcommit and Guarantees](capacity.md).
 
 To control which servers run which VMs, see [VM Placement](vm-placement.md).
 
