@@ -38,6 +38,20 @@ These settings go in the provider's `credentials` in the API:
 
 Without any of these, the certificate must come from a public authority. `PATCH /api/v1/providers/{id}` changes only the keys you send, and an empty value removes one of these three keys.
 
-### After an upgrade
+## Several addresses for a Proxmox cluster
+
+A provider has one endpoint, which is one node of the cluster. If that node is down, Muxon cannot reach the others through it. Add other nodes as further addresses, and Muxon uses the next one when no connection can be made.
+
+1. Go to **Providers** and open the Proxmox provider.
+2. Under **Addresses**, select one of the offered nodes, or type an address such as `https://pve2.example.com:8006`. Muxon offers the IP addresses that Proxmox itself uses between its nodes. If Muxon cannot reach that network, type an address that it can reach.
+3. Select **Add address**. If the certificate is not trusted yet, compare the fingerprint as described above. Each node has its own certificate, so you do this once for each address. With `tlsCaCertificate`, all nodes are trusted at once.
+
+Muxon signs in at the new address with the same user and password before it saves it. It refuses an address that it cannot reach and one that belongs to another cluster.
+
+- A VM on the node that is down stays down. Muxon can manage the VMs on the other nodes, as long as the cluster has a majority of its nodes.
+- When a certificate is replaced, remove the address and add it again.
+- In the API, the addresses are `additionalEndpoints` of the provider. `PATCH /api/v1/providers/{id}` replaces the whole list if you send it, and `GET /api/v1/providers/{id}/node-addresses` returns the nodes to choose from.
+
+## After an upgrade
 
 Earlier versions did not check certificates. After the upgrade, existing Proxmox providers with a self-signed certificate stop connecting until you test the connection and trust the certificate. Muxon also encrypts the saved credentials again with a stronger method the first time it starts, and this needs no action. Back up the database first, because an earlier version cannot read the credentials after that.
