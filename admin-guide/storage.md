@@ -41,16 +41,26 @@ Shared storage has to survive a failure too, or all VMs stop at once. Use a redu
 
 ### Set it up
 
-> **Warning:** A VM without a storage class gets its disks on `local-lvm` on Proxmox, and in the pool `default` on libvirt. Adding a shared storage in Proxmox does not change that. Muxon needs a storage class for it.
+> **Warning:** Without a default storage class, a VM that names no class gets its disks on `local-lvm` on Proxmox, and in the pool `default` on libvirt. Adding a shared storage in Proxmox does not change that.
 
 1. In Proxmox, add the storage for all nodes of the cluster, with the content type **Disk image**.
 2. In Muxon, open **Storage** and create a storage class, or pick an existing one.
 3. On the tab **Overrides**, choose the class, the provider type and the name of the storage. The name applies to all clusters of that type, so use the same one everywhere.
 4. Open each tenant, **Datacenters**, **Edit settings**, and select the class.
-5. To prevent VMs without a class, also give the tenant a limit for it. The console does not offer this yet. Send `limits.storageClassLimitsGb`, such as `{"shared-ssd": 2000}`, together with the tenant's other limits in `PATCH /api/v1/tenants/{tenantId}/datacenters/{datacenterId}`. Muxon then refuses every VM with a disk that has no class.
-6. Create a test VM with the class and check in Proxmox where its disk is.
+5. Open the datacenter, **Settings**, **Edit**, and choose the class as the **Default storage class**. Muxon warns you if its storage is local to one server.
+6. Create a test VM without choosing a class and check in Proxmox where its disk is.
 
 Name the class so that users understand it, for example `shared-ssd`.
+
+### Default storage class
+
+The default is for new VMs that name no class, whether a user creates them, a blueprint does, or someone restores a backup as a new VM. The VM then has this class like any other, so it counts toward the limits and the price of the class.
+
+- Existing VMs keep their class when you set or change the default.
+- A tenant that may not use the default has to choose a class. Its VMs are refused otherwise.
+- You cannot delete a class, or remove its storage, while it is a default.
+
+With the API, send `{"defaultStorageClass": "shared-ssd"}` in `PATCH /api/v1/datacenters/{datacenterId}/settings`. An empty text removes it.
 
 ### Move existing VMs to shared storage
 

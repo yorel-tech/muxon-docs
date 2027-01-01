@@ -5,11 +5,11 @@ audience: user
 
 # Placement Groups, GPUs and CPU Types
 
-> Available in Muxon Enterprise (Nexus).
-
 ## Keep VMs apart or together
 
 If one server fails, all its VMs stop. Put VMs that stand in for each other, such as two domain controllers or the members of a database cluster, into a placement group that keeps them on different servers.
+
+The datacenter needs at least three servers. With two, a required group could not be followed while one of them is down. If you cannot create a group, ask your administrator how many servers there are.
 
 1. Open **Placement groups** and choose **New group**.
 2. Choose the rule: **Keep the VMs on different servers**, or **on one server** for VMs that send each other much data.
@@ -18,7 +18,9 @@ If one server fails, all its VMs stop. Put VMs that stand in for each other, suc
 
 A VM can be in one group. To change it, choose **Change group** on the VM's page. The VM stays on its server, so the rule can be broken afterwards. The group and the VM then say **Rule not met**. To fix it, create the VM again in the group, or ask your administrator to move it.
 
-## Use a GPU or another CPU
+If a server is removed later and fewer than three are left, your groups stay and still apply. You can rename them and put VMs in, but not change their rule or add another group.
+
+## Use a GPU or another CPU (Enterprise)
 
 If your administrator offers them, the **Compute** step of **Create VM** has:
 
@@ -49,7 +51,7 @@ resources:
     devices: [{type: l40s, count: 1}]
 ```
 
-Each stack gets its own groups, and they are deleted with it. `rule` is `apart` or `together`, and `required` is false unless you set it.
+Each stack gets its own groups, and they are deleted with it. Placement groups need three servers, and `cpuType` and `devices` need Muxon Enterprise. `rule` is `apart` or `together`, and `required` is false unless you set it.
 
 ## Command line, Terraform and API
 
@@ -62,4 +64,4 @@ muxon placement-group add-vm db web --datacenter east
 
 In Terraform, use the resource `muxon_placement_group`, and `placement_group_id`, `cpu_type` and `device` on a `muxon_vm`. Another CPU type or device replaces the VM.
 
-In the API, see `/api/v1/tenants/{tenantId}/datacenters/{datacenterId}/placement-groups` and `/hardware-types`. A VM that cannot be placed is refused with 422 and the code `PLACEMENT_IMPOSSIBLE`.
+In the API, see `/api/v1/tenants/{tenantId}/datacenters/{datacenterId}/placement-groups` and `/hardware-types`. A VM that cannot be placed is refused with 422 and the code `PLACEMENT_IMPOSSIBLE`, and a new group in a datacenter that is too small with `PLACEMENT_GROUP_NEEDS_THREE_NODES`.
