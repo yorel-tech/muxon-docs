@@ -52,5 +52,8 @@ until you repeat or adopt them.
 
 ## Not covered yet
 
-The command does not back up Helm or appliance installs. For those, back up PostgreSQL (both databases) and
+Three servers have a [backup command of their own](high-availability.md#back-up-and-restore), which also reads the
+archives of this page.
+
+The commands do not back up other Helm or appliance installs. For those, back up PostgreSQL (both databases) and
 keep the secrets and the initial configuration with it.
