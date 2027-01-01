@@ -30,6 +30,10 @@ Enterprise installs need the two Enterprise images of the new version before the
 
 Sign in, open a virtual machine's console, and start a small job such as testing a provider connection.
 
+## Three servers
+
+[Three servers](high-availability.md#upgrade) are upgraded while people work.
+
 ## Helm and appliance
 
 `muxon.sh` does not cover these. See [Install Core](install-core.md).
