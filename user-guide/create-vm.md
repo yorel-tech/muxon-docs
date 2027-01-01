@@ -13,6 +13,9 @@ UI and API steps for provisioning VMs.
 - Network and storage selection
 - Request/response examples (UI + cURL)
 
+For a production VM, choose a **storage class** on shared storage. Your administrator can tell you which one
+that is. Without a class, the disks may be on a single server, and the VM is down when that server fails.
+
 To keep VMs on different servers or to use a GPU, see [Placement groups](placement-groups.md).
 
 ## Install from an ISO

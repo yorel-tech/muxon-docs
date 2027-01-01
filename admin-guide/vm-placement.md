@@ -19,6 +19,10 @@ Of the others it takes the one with the most memory that is not given to a VM ye
 
 **Rules decide where a VM is created. Muxon does not move VMs afterwards.** If you move a VM in Proxmox, Muxon notices within a few minutes, counts it on its new server and shows you which rule is broken. If you put VMs under Proxmox HA yourself, Proxmox moves them without knowing the rules in Muxon.
 
+## Use shared storage
+
+With shared storage you can move a running VM to another server quickly, and start the VMs of a failed server elsewhere. With local disks, a move copies all the data. Use shared storage for production, as described in [Storage](storage.md#use-shared-storage-in-production).
+
 ## Set placement policies (Enterprise)
 
 Open a datacenter and choose **Placement**.
