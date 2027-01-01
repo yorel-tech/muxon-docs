@@ -13,6 +13,9 @@ Create and manage datacenters mapped to node clusters.
 - Settings policies; Core vs Nexus overcommit guidance
 - Action links and permissions
 
+For production, use [shared storage](storage.md#use-shared-storage-in-production) instead of the local disks of
+the servers.
+
 To control which servers run which VMs, see [VM Placement](vm-placement.md).
 
 ## Bring existing VMs into Muxon

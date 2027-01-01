@@ -5,7 +5,7 @@ audience: admin
 
 # VM Placement, GPUs and CPU Types
 
-Muxon chooses the server of each new VM itself, in the same way for Proxmox and libvirt. Proxmox needs no HA for this. In Muxon Enterprise (Nexus) you can add rules, and offer GPUs and CPU types.
+Muxon chooses the server of each new VM itself, in the same way for Proxmox and libvirt. Proxmox needs no HA for this. Tenants can keep VMs apart or together with [placement groups](../user-guide/placement-groups.md) in every edition, if the datacenter has at least three servers. In Muxon Enterprise (Nexus) you can also set policies, and offer GPUs and CPU types.
 
 ## How Muxon chooses a server
 
@@ -18,6 +18,10 @@ A datacenter is one cluster of servers, and the user chooses the datacenter. Mux
 Of the others it takes the one with the most memory that is not given to a VM yet. Servers that are about equal are compared by virtual CPUs per core, then by number of VMs. VMs that Muxon does not manage count too. Servers with free GPUs are kept for VMs that need them, as long as another server has room.
 
 **Rules decide where a VM is created. Muxon does not move VMs afterwards.** If you move a VM in Proxmox, Muxon notices within a few minutes, counts it on its new server and shows you which rule is broken. If you put VMs under Proxmox HA yourself, Proxmox moves them without knowing the rules in Muxon.
+
+## Use shared storage
+
+With shared storage you can move a running VM to another server quickly, and start the VMs of a failed server elsewhere. With local disks, a move copies all the data. Use shared storage for production, as described in [Storage](storage.md#use-shared-storage-in-production).
 
 ## Set placement policies (Enterprise)
 
@@ -116,10 +120,11 @@ The user reads which rule was the reason. System administrators also read the re
 
 ## When the license ends
 
-VMs keep running, and the rules that exist still apply to new VMs. You can see them, but not change them until you have a valid license.
+VMs keep running, and the rules that exist still apply to new VMs. You can see policies, host groups, device types and CPU types, but not change them until you have a valid license. Placement groups do not need one.
 
 ## Limits
 
+- Placement groups need three servers in the cluster. Servers that are down count. Groups from before stay when a server is removed, and Muxon only refuses new ones.
 - Rebalancing, maintenance mode and restarting VMs of a failed server on another one are not there yet.
 - A VM that is restored from a backup as a new VM has no devices, and Muxon does not know its CPU type.
 - Libvirt is experimental.
