@@ -56,7 +56,7 @@ The list shows the cause. For a move in Proxmox it also names the user, as long 
 1. Choose **Fix** in the row of the VM. To fix several, select them and choose **Fix selected**.
 2. Read where each VM goes and how much disk is copied, and confirm.
 
-Muxon moves each VM to the best server that meets its rules. The row shows the progress and disappears when the VM is right. A VM that must not move while it runs moves when it is next stopped. If no server fits, the row says why. Of a placement group, only the VMs are listed that have to move so that the group is right again. Muxon picks stopped VMs and small ones first.
+Muxon moves each VM to the best server that meets its rules. Enterprise can also do this [by itself](#automatic-repair-enterprise). The row shows the progress and disappears when the VM is right. A VM that must not move while it runs moves when it is next stopped. If no server fits, the row says why. Of a placement group, only the VMs are listed that have to move so that the group is right again. Muxon picks stopped VMs and small ones first.
 
 ```bash
 muxon vm noncompliant --datacenter east
@@ -64,6 +64,34 @@ muxon vm fix web db --datacenter east     # or --all
 ```
 
 In the API, see `/api/v1/datacenters/{datacenterId}/noncompliant-vms`. The list needs `node:read`, and a fix needs `datacenter:manage`.
+
+## Automatic repair (Enterprise)
+
+Muxon can fix VMs that are **Not compliant** by itself. This is a setting of each datacenter, at the top of its **Placement** tab under **Automatic repair**. It is on for new datacenters. For datacenters from before this version it is off, so that an upgrade does not move VMs. Choose **Turn on** to start.
+
+Muxon moves a VM 15 minutes after it breaks a rule, at any hour, and one VM at a time in each datacenter. The **Moves** tab shows these moves as **Muxon (automatic repair)**. A VM that must not move while it runs gets a move that waits until it is stopped.
+
+Choose **Repair settings** to change this:
+
+| Setting | Meaning | Default |
+|---|---|---|
+| **Repair broken rules without being asked** | Turns automatic repair on or off | On for new datacenters |
+| **Also repair rules that hold when possible** | Also moves VMs with **Preference not met** | Off |
+| **Copy local disks to another server** | Without it, VMs with local disks are only listed, and you fix them by hand | Off |
+| **Pause** | Nothing is moved until the pause ends. **End the pause** ends it early | Not paused |
+
+**Pause repair before you move VMs by hand**, for example to empty a server in Proxmox. Otherwise Muxon moves them back.
+
+Muxon does not repair in these cases:
+
+- A server of the datacenter is down, or Muxon has not read it for 5 minutes.
+- A VM was moved outside Muxon again within 24 hours of its repair. It stays where it is for the rest of that time, and the alert **Automatic repair gave up on a VM** opens.
+- Three repairs in a row failed. The alert **Automatic moves have stopped** opens. Find the reason on the **Moves** tab, then choose **Start again**.
+- The license is read-only. Fixing by hand still works.
+
+A repair move that you cancel is started again by the next repair. Pause repair or turn it off to keep the VM where it is.
+
+In the API, see `/api/v1/datacenters/{datacenterId}/repair`. Reading needs `datacenter:read`, and changing needs `datacenter:manage`.
 
 ## When a move is refused
 
