@@ -45,6 +45,10 @@ the VM's status and that your role allows.
 
 Stop, Restart and Delete ask you to confirm. Save your work inside the VM first.
 
+## Add or remove a USB device or GPU
+
+See [Use a USB device, a GPU or another CPU](placement-groups.md#use-a-usb-device-a-gpu-or-another-cpu).
+
 ## Moves to another server
 
 Your administrator can move a VM to another server, for example before maintenance. The VM keeps running, with its
@@ -53,8 +57,8 @@ open it again. The VM's page shows the progress. If you stop, restart or delete 
 
 If your software does not tolerate a pause, turn on **Do not move while running** on the VM's page, or in the **Compute**
 step of **Create VM**. The VM then only moves while it is stopped. If a move is waiting, the page says so: the VM moves
-when you next stop it, and starting it can take longer then. A restart does not move it. For a VM with a GPU or another
-device this is always on.
+when you next stop it, and starting it can take longer then. A restart does not move it. For a VM with a USB device or GPU
+this is always on.
 
 In the command line, use `muxon vm create --move-while-running=false` or
 `muxon vm update NAME --move-while-running=false`. In Terraform, set `move_while_running = false` on a `muxon_vm`. In the

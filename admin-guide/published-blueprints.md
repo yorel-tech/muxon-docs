@@ -63,7 +63,7 @@ inputs:
 
 ## Decide what users can do later
 
-Under **What users may do with the VMs later**, clear what you do not want to allow: resizing, disks, network cards, snapshots, ISOs, publishing as a template, or deleting. Users can always start, stop and restart the VMs, open the console, and change the expiry date.
+Under **What users may do with the VMs later**, clear what you do not want to allow: resizing, disks, network cards, USB and PCI devices, snapshots, ISOs, publishing as a template, or deleting. Versions from before Muxon could add devices do not allow it, so publish a new one if users need it. Users can always start, stop and restart the VMs, open the console, and change the expiry date.
 
 The rule belongs to the VM, also with API tokens, the CLI and Terraform. It does not apply to VMs that users add to the stack by hand. These users are not bound by it, and the audit log records each time:
 

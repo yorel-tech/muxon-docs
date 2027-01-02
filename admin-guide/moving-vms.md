@@ -40,7 +40,7 @@ Some software does not tolerate even a short pause, such as phone systems or som
 
 Such a move waits until someone stops the VM. Muxon never stops a VM for a move, and a restart does not start it. If the VM is started during the move, it starts on the new server. If no server has room any more, the move fails and the VM can be started where it was.
 
-A VM with devices such as GPUs never moves while it runs.
+A VM with a USB device or GPU never moves while it runs. It needs a free device of the same type on the new server. On Proxmox, a USB device also needs an entry for the new server in the same resource mapping. While a VM moves, its devices, disks and network cards cannot be changed.
 
 ## When a move is refused
 
