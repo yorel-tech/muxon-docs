@@ -16,7 +16,7 @@ Muxon uses the move of the hypervisor itself. It adds the choice of the server, 
 3. For a running VM, choose **Now, while it runs** or **When it is next stopped**.
 4. Read how much disk is copied, and choose **Move now**.
 
-The **Moves** tab of the datacenter lists waiting and running moves, and those of the last 90 days. You can cancel waiting and running ones there. The VM then stays on its server.
+The **Moves** tab of the datacenter lists waiting and running moves, and those of the last 90 days. Moves that someone made in the hypervisor are there too, as **Outside Muxon**. You can cancel waiting and running ones there. The VM then stays on its server.
 
 ```bash
 muxon vm move-targets web            # which servers fit, and why the others do not
@@ -41,6 +41,29 @@ Some software does not tolerate even a short pause, such as phone systems or som
 Such a move waits until someone stops the VM. Muxon never stops a VM for a move, and a restart does not start it. If the VM is started during the move, it starts on the new server. If no server has room any more, the move fails and the VM can be started where it was.
 
 A VM with a USB device or GPU never moves while it runs. It needs a free device of the same type on the new server. On Proxmox, a USB device also needs an entry for the new server in the same resource mapping. While a VM moves, its devices, disks and network cards cannot be changed.
+
+## Fix VMs that break a rule
+
+A VM can end up on a server that its rules exclude: someone moved it in Proxmox or with `virsh`, or a placement group, policy or CPU type was changed later. The **Placement** tab of the datacenter lists these VMs under **VMs that break a rule**, and shows their number. Core checks placement groups. Enterprise also checks policies and CPU types, for people who may see policies.
+
+| State | Meaning |
+|---|---|
+| **Not compliant** | A rule is broken that must always be followed. After 5 minutes the alert **VM breaks a placement rule** opens. It closes by itself when the VM is right again |
+| **Preference not met** | Only a rule for **When possible** is broken. There is no alert |
+
+The list shows the cause. For a move in Proxmox it also names the user, as long as the task log of Proxmox has it and the account of Muxon may read it (`Sys.Audit`). When Proxmox HA moved the VM, this is `root@pam`.
+
+1. Choose **Fix** in the row of the VM. To fix several, select them and choose **Fix selected**.
+2. Read where each VM goes and how much disk is copied, and confirm.
+
+Muxon moves each VM to the best server that meets its rules. The row shows the progress and disappears when the VM is right. A VM that must not move while it runs moves when it is next stopped. If no server fits, the row says why. Of a placement group, only the VMs are listed that have to move so that the group is right again. Muxon picks stopped VMs and small ones first.
+
+```bash
+muxon vm noncompliant --datacenter east
+muxon vm fix web db --datacenter east     # or --all
+```
+
+In the API, see `/api/v1/datacenters/{datacenterId}/noncompliant-vms`. The list needs `node:read`, and a fix needs `datacenter:manage`.
 
 ## When a move is refused
 
@@ -70,9 +93,15 @@ The account of Muxon needs the right `VM.Migrate` on `/vms`. An administrator ac
 
 Proxmox sends the memory over its encrypted migration network. To use a network of its own, set **Migration Settings** in the options of the Proxmox datacenter.
 
+### The tag and note of Muxon in Proxmox
+
+Each VM that Muxon creates has the tag `muxon` in Proxmox, and a note that says not to move, change or delete it there. VMs from before an upgrade get both within a few minutes. Your own tags and notes stay. If you remove the tag or the note, Muxon does not add it again. VMs that you [adopted](datacenters.md#bring-existing-vms-into-muxon) get neither. If the options of the Proxmox datacenter restrict which tags users may set, add `muxon` to the allowed tags (`user-allow-list`), or the VMs only get the note.
+
+On libvirt, the title and description of the VM say the same.
+
 ### Keep others from moving VMs in Proxmox
 
-If someone moves a VM in Proxmox, Muxon notices within a few minutes, but the VM can end up on a server that its rules exclude. To prevent it, give other administrators a role without `VM.Migrate`:
+The note is only a warning. If someone moves a VM in Proxmox, Muxon notices within a few minutes and [lists it](#fix-vms-that-break-a-rule) if it breaks a rule. To prevent such moves, give other administrators a role without `VM.Migrate`:
 
 ```bash
 pveum role add PVEOperator -privs "VM.Audit VM.Console VM.PowerMgmt VM.Backup Sys.Audit Datastore.Audit"

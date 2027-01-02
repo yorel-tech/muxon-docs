@@ -18,7 +18,7 @@ A datacenter is one cluster of servers, and the user chooses the datacenter. Mux
 
 Of the others it takes the one with the most memory that is not given to a VM yet. Servers that are about equal are compared by virtual CPUs per core, then by number of VMs. VMs that Muxon does not manage count too. Servers with free GPUs are kept for VMs that need them, as long as another server has room.
 
-**Rules decide where a VM is created, and where you can [move it](moving-vms.md). Muxon does not move VMs by itself.** If you move a VM in Proxmox, Muxon notices within a few minutes, counts it on its new server and shows you which rule is broken. If you put VMs under Proxmox HA yourself, Proxmox moves them without knowing the rules in Muxon.
+**Rules decide where a VM is created, and where you can [move it](moving-vms.md). Muxon does not move VMs by itself.** If you move a VM in Proxmox, Muxon notices within a few minutes, counts it on its new server and [lists it if it breaks a rule](moving-vms.md#fix-vms-that-break-a-rule). If you put VMs under Proxmox HA yourself, Proxmox moves them without knowing the rules in Muxon.
 
 ## Use shared storage
 
@@ -38,7 +38,7 @@ Open a datacenter and choose **Placement**.
 | When possible | A new VM that finds no such server goes to another one |
 | Keep all other VMs off this host group | Only VMs with such a policy may use these servers |
 
-The form says how many VMs the policy applies to and how many of them are on other servers, before you save it. Those VMs stay where they are and are listed on top of the tab. Move them to a server that fits. All policies that match a VM count together.
+The form says how many VMs the policy applies to and how many of them are on other servers, before you save it. Those VMs stay where they are and are listed on top of the tab, where you can [fix them](moving-vms.md#fix-vms-that-break-a-rule). All policies that match a VM count together.
 
 If a policy depends on the operating system, a user who creates a VM without a template has to name it.
 
