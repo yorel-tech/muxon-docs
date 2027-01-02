@@ -18,7 +18,7 @@ A datacenter is one cluster of servers, and the user chooses the datacenter. Mux
 
 Of the others it takes the one with the most memory that is not given to a VM yet. Servers that are about equal are compared by virtual CPUs per core, then by number of VMs. VMs that Muxon does not manage count too. Servers with free GPUs are kept for VMs that need them, as long as another server has room.
 
-**Rules decide where a VM is created, and where you can [move it](moving-vms.md). Muxon does not move VMs by itself.** If you move a VM in Proxmox, Muxon notices within a few minutes, counts it on its new server and [lists it if it breaks a rule](moving-vms.md#fix-vms-that-break-a-rule). If you put VMs under Proxmox HA yourself, Proxmox moves them without knowing the rules in Muxon.
+**Rules decide where a VM is created, and where you can [move it](moving-vms.md). Muxon moves VMs by itself only with [automatic repair](moving-vms.md#automatic-repair-enterprise) of Enterprise.** If you move a VM in Proxmox, Muxon notices within a few minutes, counts it on its new server and [lists it if it breaks a rule](moving-vms.md#fix-vms-that-break-a-rule). If you put VMs under Proxmox HA yourself, Proxmox moves them without knowing the rules in Muxon.
 
 ## Use shared storage
 
