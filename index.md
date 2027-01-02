@@ -65,6 +65,7 @@ Install, configure, and operate the platform.
 | [Monitoring and Logging](admin-guide/monitoring-and-logging.md) | Observability |
 | [Capacity, Overcommit and Guarantees](admin-guide/capacity.md) | What servers can hold, memory overcommit, guaranteed capacity (Enterprise) |
 | [VM Placement, Devices and CPU Types](admin-guide/vm-placement.md) | How Muxon chooses servers; USB devices; placement policies and GPUs (Enterprise) |
+| [Move VMs to Another Server](admin-guide/moving-vms.md) | Move running and stopped VMs, and what prevents it |
 | [VM Backups](admin-guide/vm-backups.md) | Backup policies, recommended setup and restore tests (Enterprise) |
 | [Backup and DR](admin-guide/backup-and-dr.md) | Backup and recovery of Muxon itself |
 | [Upgrades and Migrations](admin-guide/upgrades-and-migrations.md) | Version upgrades |

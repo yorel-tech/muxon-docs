@@ -1,0 +1,90 @@
+---
+title: Move VMs to Another Server
+audience: admin
+---
+
+# Move VMs to Another Server
+
+System administrators can move a VM to another server of its datacenter, for example before they work on a server. A running VM keeps running and keeps its addresses. It pauses for a moment at the end, usually for less than a second. This works in every edition, on Proxmox and on libvirt.
+
+Muxon uses the move of the hypervisor itself. It adds the choice of the server, so that the VM still follows its [placement rules](vm-placement.md) afterwards.
+
+## Move a VM
+
+1. Open the VM and choose **Actions**, **Move to another server**.
+2. Choose the server. The recommended one is selected. A server that cannot be chosen has the reason next to it.
+3. For a running VM, choose **Now, while it runs** or **When it is next stopped**.
+4. Read how much disk is copied, and choose **Move now**.
+
+The **Moves** tab of the datacenter lists waiting and running moves, and those of the last 90 days. You can cancel waiting and running ones there. The VM then stays on its server.
+
+```bash
+muxon vm move-targets web            # which servers fit, and why the others do not
+muxon vm move web --to pve2          # without --to, Muxon chooses the server
+muxon vm move db --when-stopped      # waits until the VM is stopped for another reason
+muxon vm moves --datacenter east
+muxon vm cancel-move db
+```
+
+In the API, see `/api/v1/datacenters/{datacenterId}/vm-moves`. All of this needs the permission `datacenter:manage`. Terraform does not move VMs, and a VM that was moved shows no change in the plan.
+
+## Which servers fit
+
+- The server is up and meets every rule that must always be followed: storage, placement groups, policies, CPU type and devices. Nobody can skip such a rule. A rule for **When possible** can be broken, and the dialog says so.
+- It has room for all the memory of the VM, counting the memory that other VMs were promised. If the datacenter does not allow memory overcommit, or has CPU limits or [guarantees](capacity.md), the server must stay within them too.
+- For a running VM, its CPU has the features that the VM uses. A VM with nested virtualization, and on libvirt every VM without a CPU type, only moves between servers with the same kind of CPU.
+
+## VMs that must not move while they run
+
+Some software does not tolerate even a short pause, such as phone systems or some databases. The owner of such a VM can turn on **Do not move while running**, when creating the VM or later on its page. Administrators cannot skip this. They can only move the VM while it is stopped, or choose **When it is next stopped**.
+
+Such a move waits until someone stops the VM. Muxon never stops a VM for a move, and a restart does not start it. If the VM is started during the move, it starts on the new server. If no server has room any more, the move fails and the VM can be started where it was.
+
+A VM with a USB device or GPU never moves while it runs. It needs a free device of the same type on the new server. On Proxmox, a USB device also needs an entry for the new server in the same resource mapping. While a VM moves, its devices, disks and network cards cannot be changed.
+
+## When a move is refused
+
+| Reason | What helps |
+|---|---|
+| An ISO or the first-boot disk is on local storage | Detach the ISO, or wait until the first boot is done |
+| Snapshots that the storage cannot move | Delete the snapshots, or stop the VM where that is enough |
+| Libvirt: the VM has a snapshot | Delete the snapshots |
+| Libvirt: the VM is stopped and has local disks | Start the VM, or use shared storage |
+| The VM is suspended | Resume or stop it |
+| The VM is under Proxmox HA | Take it out of HA, or move it in Proxmox |
+| The storage or network is missing on the other server | Add it there |
+| Another task runs on the VM | Wait until it has ended |
+
+If a move fails or is cancelled, the VM stays on its old server with its disks. If a user stops, restarts or deletes a VM while it moves, Muxon cancels the move first.
+
+With [shared storage](storage.md#use-shared-storage-in-production) a move takes seconds to minutes. With local disks the whole disks are copied, which can take hours. Only one move at a time runs on each server, and a move that takes longer than 6 hours is cancelled.
+
+| Setting of the orchestrator | Meaning | Default |
+|---|---|---|
+| `muxon.worker.moves-per-node` | Moves that run at the same time on one server | `1` |
+| `muxon.worker.move-timeout-minutes` | When a move is cancelled | `360` |
+
+## What Proxmox needs
+
+The account of Muxon needs the right `VM.Migrate` on `/vms`. An administrator account has it. Without it, the check of the provider warns that only moving VMs does not work.
+
+Proxmox sends the memory over its encrypted migration network. To use a network of its own, set **Migration Settings** in the options of the Proxmox datacenter.
+
+### Keep others from moving VMs in Proxmox
+
+If someone moves a VM in Proxmox, Muxon notices within a few minutes, but the VM can end up on a server that its rules exclude. To prevent it, give other administrators a role without `VM.Migrate`:
+
+```bash
+pveum role add PVEOperator -privs "VM.Audit VM.Console VM.PowerMgmt VM.Backup Sys.Audit Datastore.Audit"
+pveum acl modify / --users alice@pve --roles PVEOperator
+```
+
+For VMs of their own, outside Muxon, give them more rights on a resource pool with those VMs. A pool only adds rights, so nobody may have `VM.Migrate` on `/` who should not move the VMs of Muxon. The user `root@pam` can always move them.
+
+## What libvirt needs
+
+Libvirt is experimental.
+
+- The hosts must be able to resolve and reach each other. QEMU sends memory and disks directly from host to host, on the TCP ports 49152 to 49215. Open them between the hosts only.
+- **This traffic is not encrypted.** Use a separate network for it that no VM and no user can reach.
+- Storage pools have the same name on each host.

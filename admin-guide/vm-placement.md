@@ -18,7 +18,7 @@ A datacenter is one cluster of servers, and the user chooses the datacenter. Mux
 
 Of the others it takes the one with the most memory that is not given to a VM yet. Servers that are about equal are compared by virtual CPUs per core, then by number of VMs. VMs that Muxon does not manage count too. Servers with free GPUs are kept for VMs that need them, as long as another server has room.
 
-**Rules decide where a VM is created. Muxon does not move VMs afterwards.** If you move a VM in Proxmox, Muxon notices within a few minutes, counts it on its new server and shows you which rule is broken. If you put VMs under Proxmox HA yourself, Proxmox moves them without knowing the rules in Muxon.
+**Rules decide where a VM is created, and where you can [move it](moving-vms.md). Muxon does not move VMs by itself.** If you move a VM in Proxmox, Muxon notices within a few minutes, counts it on its new server and shows you which rule is broken. If you put VMs under Proxmox HA yourself, Proxmox moves them without knowing the rules in Muxon.
 
 ## Use shared storage
 
@@ -38,7 +38,7 @@ Open a datacenter and choose **Placement**.
 | When possible | A new VM that finds no such server goes to another one |
 | Keep all other VMs off this host group | Only VMs with such a policy may use these servers |
 
-The form says how many VMs the policy applies to and how many of them are on other servers, before you save it. Those VMs stay where they are and are listed on top of the tab. All policies that match a VM count together.
+The form says how many VMs the policy applies to and how many of them are on other servers, before you save it. Those VMs stay where they are and are listed on top of the tab. Move them to a server that fits. All policies that match a VM count together.
 
 If a policy depends on the operating system, a user who creates a VM without a template has to name it.
 
@@ -56,7 +56,7 @@ A VM that asks for a GPU goes to a server that has one without any policy. To ke
 
 Use this for license dongles, smart card readers, serial adapters and other devices that are plugged in to a server. A device belongs to one VM, also while the VM is stopped, until the user removes it or deletes the VM.
 
-1. In Proxmox, open **Datacenter**, **Resource Mappings**, and add a USB mapping for each device. **Two identical devices on one server need two mappings**, because Proxmox allows one USB device per server in a mapping. For a dongle that stays in one port, choose **Use USB Port**. On libvirt, skip this step: Muxon finds devices by their vendor and product ID.
+1. In Proxmox, open **Datacenter**, **Resource Mappings**, and add a USB mapping for each device. **Two identical devices on one server need two mappings**, because Proxmox allows one USB device per server in a mapping. For a dongle that stays in one port, choose **Use USB Port**. To [move VMs](moving-vms.md) with such a device between servers, add the device of the other server to the same mapping. On libvirt, skip this step: Muxon finds devices by their vendor and product ID.
 2. In Muxon, open the datacenter, choose **Placement**, **New device type**, and select the devices. Put the mappings of identical devices into one type. Tenants see the name and the description, such as `license-key`.
 3. Open a tenant, **Datacenters**, **Edit limits**, and set how many devices its VMs can have together. Without a limit a tenant gets none.
 
@@ -103,9 +103,9 @@ pveum acl modify /mapping/pci -user muxon@pve -role MuxonDevices
 What to know about VMs with a device:
 
 - They cannot be suspended, and their snapshots have no memory.
-- They cannot be moved to another server while they run.
+- They cannot be moved to another server while they run. You can [move them when they are stopped](moving-vms.md#vms-that-must-not-move-while-they-run).
 - With a PCI device, all their memory must be free on the server, because it cannot be shared. USB devices do not need this.
-- An added device comes from the server where the VM is. If that server has no free one, Muxon refuses it. Move the VM to a server that has one in Proxmox, wait a few minutes until Muxon has noticed, and let the user try again.
+- An added device comes from the server where the VM is. If that server has no free one, Muxon refuses it. Stop the VM, [move it](moving-vms.md) to a server that has one, and let the user try again.
 - Going back to a snapshot, or restoring a backup over the VM, keeps the devices that the VM has now.
 
 ## Offer CPU types (Enterprise)

@@ -126,6 +126,7 @@ If a field takes only certain values, such as `os.type`, give the `string` input
 | `disks` | List of `sizeGb` and `storageClass`. |
 | `networks` | List of `subnet` and `securityGroups`. The first is the primary network. |
 | `placementGroup`, `cpuType`, `devices` | Which VMs stay apart or together (needs three servers), and the CPU and devices that they get (USB devices in every edition, GPUs and `cpuType` in Enterprise). See [Placement groups](placement-groups.md#blueprints). |
+| `moveWhileRunning` | `false` if the VM must not [move to another server while it runs](manage-vm.md#moves-to-another-server). |
 | `os` | `type`, `distribution` and `version`. |
 | `customization` | First-boot settings, as in the VM API. See [Guest customization](guest-customization.md). |
 
