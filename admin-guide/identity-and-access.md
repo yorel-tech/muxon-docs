@@ -125,7 +125,7 @@ An endpoint with no declared requirement is rejected with HTTP 403, and the API 
 | `network_policy:manage` | system | Manage tenant network policy |
 | `fabric_network:manage` | system | Manage fabric networks |
 | `public_ip_pool:manage` | system | Manage public IP pools |
-| `network_edge_node:manage` | system | Manage network edge nodes |
+| `network_edge_node:manage` | system | Register, change, deactivate and delete network edge nodes. Creating, updating and recreating their VMs needs `datacenter:manage`. |
 | `datacenter_network_capabilities:manage` | system | Manage datacenter network capabilities |
 | `network:edit` | tenant | Create, update and delete resources inside a VPC (subnets, routes, security groups, gateways, floating IPs, load balancers, VPN tunnels) |
 | `ipam:manage` | tenant | Manage IPAM prefix delegations |
