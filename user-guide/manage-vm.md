@@ -45,6 +45,21 @@ the VM's status and that your role allows.
 
 Stop, Restart and Delete ask you to confirm. Save your work inside the VM first.
 
+## Moves to another server
+
+Your administrator can move a VM to another server, for example before maintenance. The VM keeps running, with its
+disks and addresses, and pauses for a moment at the end, usually for less than a second. An open console closes, and you can
+open it again. The VM's page shows the progress. If you stop, restart or delete the VM meanwhile, the move is cancelled.
+
+If your software does not tolerate a pause, turn on **Do not move while running** on the VM's page, or in the **Compute**
+step of **Create VM**. The VM then only moves while it is stopped. If a move is waiting, the page says so: the VM moves
+when you next stop it, and starting it can take longer then. A restart does not move it. For a VM with a GPU or another
+device this is always on.
+
+In the command line, use `muxon vm create --move-while-running=false` or
+`muxon vm update NAME --move-while-running=false`. In Terraform, set `move_while_running = false` on a `muxon_vm`. In the
+API and in [blueprints](blueprints.md#vm-fields), the field is `moveWhileRunning`.
+
 ## Back up and restore a VM (Enterprise)
 
 See [Back Up and Restore a VM](backups.md).

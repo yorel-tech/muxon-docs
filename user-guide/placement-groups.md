@@ -16,7 +16,7 @@ The datacenter needs at least three servers. With two, a required group could no
 3. Choose how strict it is. **When possible** creates a VM also where the rule cannot be followed. **Always** refuses it.
 4. Choose the group when you create a VM.
 
-A VM can be in one group. To change it, choose **Change group** on the VM's page. The VM stays on its server, so the rule can be broken afterwards. The group and the VM then say **Rule not met**. To fix it, create the VM again in the group, or ask your administrator to move it.
+A VM can be in one group. To change it, choose **Change group** on the VM's page. The VM stays on its server, so the rule can be broken afterwards. The group and the VM then say **Rule not met**. To fix it, ask your administrator to move the VM.
 
 If a server is removed later and fewer than three are left, your groups stay and still apply. You can rename them and put VMs in, but not change their rule or add another group.
 
