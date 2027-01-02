@@ -67,6 +67,7 @@ Install, configure, and operate the platform.
 | [VM Placement, Devices and CPU Types](admin-guide/vm-placement.md) | How Muxon chooses servers; USB devices; placement policies and GPUs (Enterprise) |
 | [Move VMs to Another Server](admin-guide/moving-vms.md) | Move running and stopped VMs, and what prevents it |
 | [VM Backups](admin-guide/vm-backups.md) | Backup policies, recommended setup and restore tests (Enterprise) |
+| [Plugins](admin-guide/plugins.md) | Add features with plugins, and what happens when one is down |
 | [Backup and DR](admin-guide/backup-and-dr.md) | Backup and recovery of Muxon itself |
 | [Upgrades and Migrations](admin-guide/upgrades-and-migrations.md) | Version upgrades |
 | [Hardening and Compliance](admin-guide/hardening-and-compliance.md) | Security posture |
