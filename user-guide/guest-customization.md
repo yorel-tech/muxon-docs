@@ -59,6 +59,15 @@ Pass a `customization` block in the `POST /vms` request body:
 }
 ```
 
+### Addresses in a subnet of a VPC
+
+For a network card on a subnet, you choose in the **Create VM** wizard:
+
+- **Automatic** (selected first): Muxon picks a free address of the subnet.
+- **Static**: you enter an address inside the subnet. Muxon refuses one that another VM uses, and the gateway of the subnet.
+
+In both cases the prefix, gateway and DNS servers come from the subnet. The address is reserved for the VM until the VM is deleted, and the guest gets it at its first start. The VM page says when the system does not report the address, for example an image without cloud-init. With an installation from an ISO, enter the address in the installer.
+
 For DHCP, omit `ipAddress`, `prefix`, and `gateway`:
 
 ```json

@@ -7,11 +7,24 @@ audience: user
 
 Manage connectivity and security for workloads.
 
-## Cover
-- Assign IPs / network domains
-- Security groups/firewall rules
-- Load balancer usage (if available)
-- Common network troubleshooting
+## Reach your VMs from outside
+
+VMs in a VPC have internal addresses, and nobody outside reaches them. Your administrator gives your tenant a number of public addresses.
+
+1. Create an internet gateway on the VPC, and a route `0.0.0.0/0` to it.
+2. Allocate a floating IP. You can choose one of your free addresses.
+3. Attach it to a VM, or create a load balancer with it for one or more VMs.
+4. Allow the port in the security group of the VM.
+
+If you get no address, the dialog says whether none are assigned to your tenant or all are in use.
+
+## Let VMs reach external networks
+
+Turn on **VMs can reach external networks** in the form or on the page of a VPC. Its VMs can then open connections out, for example to download updates. Nobody outside can connect to them. It is off for a new VPC. The switch is disabled when your administrator does not allow it.
+
+## Traffic between subnets
+
+VMs in different subnets of one VPC reach each other, subject to their security groups. VPCs never reach each other directly.
 
 ## Connect a VPC to a remote site
 
