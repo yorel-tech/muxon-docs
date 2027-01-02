@@ -26,6 +26,9 @@ Rules apply to new VMs, VMs restored from a [backup](vm-backups.md), blueprints,
 
 To let users move expiry dates later only with approval, fill in **Renewals without approval** on the tenant's **Leases** tab. With 0, every later date waits. The current date stays in effect while the request waits, and Muxon does not delete the VM in that time.
 
+A [plugin that checks requests](billing.md#plugins-that-check-requests) can also hold a request, for example one
+over a budget.
+
 ## Who approves
 
 Each rule names who approves:
