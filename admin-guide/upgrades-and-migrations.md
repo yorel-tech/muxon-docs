@@ -26,6 +26,11 @@ version. Database migrations run at start.
 Enterprise installs need the two Enterprise images of the new version before the upgrade. See
 `compose/README.md` in `muxon-enterprise`.
 
+## Plugins
+
+An upgrade includes the [plugins](plugins.md) that are on. Add `--accept-plugins` to allow what their new versions may
+do in addition. Without it, the upgrade stops before it changes anything when there is something new.
+
 ## Check after an upgrade
 
 Sign in, open a virtual machine's console, and start a small job such as testing a provider connection.
