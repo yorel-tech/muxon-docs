@@ -35,8 +35,8 @@ Some plugins can do more when you allow it. The command lists that as optional. 
 | `api`, `ui-extension` | Answer requests of users, and show pages in the console |
 | `directory-reader` | Read the names of tenants, datacenters, sizes, storage classes and devices |
 | `email-sender` | Send emails to users who hold its permissions. It does not see their addresses |
-| `usage-reader` | Read how much each tenant uses (Enterprise) |
-| `request-check` | Refuse requests of users, or ask for approval (Enterprise) |
+| `usage-reader` | Read [usage records](billing.md), and what each tenant has (Enterprise) |
+| `request-check` | [Refuse requests of users, or ask for approval](billing.md#plugins-that-check-requests) (Enterprise) |
 | `resource-provider`, `service`, `runtime` | Add new kinds of resources and catalog items |
 
 With an external database, the command prints the SQL that creates the database of the plugin. Run it there, then
